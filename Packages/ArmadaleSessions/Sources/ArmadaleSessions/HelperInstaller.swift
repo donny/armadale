@@ -24,7 +24,6 @@ import Foundation
 ///   removing the file does not disturb it, and nothing starts an old copy
 ///   again.
 public struct HelperInstaller: Sendable {
-    /// The installed helpers.
     public struct Installation: Sendable, Hashable {
         public let binDirectory: URL
         /// The zmx version this Armadale bundles.
@@ -50,7 +49,6 @@ public struct HelperInstaller: Sendable {
         }
     }
 
-    /// Installing failed.
     public struct InstallError: Error, CustomStringConvertible, Sendable {
         public let description: String
     }

@@ -334,7 +334,7 @@ struct AppModelTests {
     }
 
     /// A workspace with no tab groups, open (only a hand-edited file holds
-    /// one now), gets a fresh "Main" group when reopened.
+    /// one), gets a fresh "Main" group when reopened.
     @Test func reopeningAnEmptyWorkspaceMakesMain() throws {
         let empty = Workspace(name: "Empty", window: WindowState(isOpen: true))
         let model = AppModel(state: PersistedState(workspaces: [empty]), defaultWorkingDirectory: "/work")

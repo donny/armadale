@@ -329,8 +329,8 @@ struct InlineRenameTests {
     }
 }
 
-/// Renaming is inline only: the Workspace menu has no rename items, and
-/// the shortcut table (which never listed them: they had no key) is as it was.
+/// Renaming is inline only: neither the Workspace menu nor the shortcut
+/// table has a rename item.
 @Suite("Workspace menu")
 @MainActor
 struct WorkspaceMenuTests {

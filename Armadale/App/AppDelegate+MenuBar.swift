@@ -65,7 +65,7 @@ extension AppDelegate {
     /// taking keystrokes nowhere: once the close is done, and no such
     /// window is left on screen, the app hides, which activates the app
     /// that was active before (`NSApp.deactivate()` does not, for an accessory app: it
-    /// stayed the frontmost application). The status item stays; every
+    /// stays the frontmost application). The status item stays; every
     /// way back unhides (``leaveMenuBarMode()``, ``showSettings(_:)``,
     /// ``showKeyboardShortcuts(_:)``, ``showAcknowledgements(_:)``).
     func auxiliaryWindowDidClose() {

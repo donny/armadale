@@ -3,9 +3,9 @@ import SwiftUI
 import Testing
 @testable import Armadale
 
-/// The sidebar's shown path (DESIGN §1, October 29 and 30, 2026): its rows
-/// are semibold in every window; their icons are accent-coloured only in
-/// an active window; everything else is regular and gray.
+/// The sidebar's shown path (DESIGN §1): its rows are semibold in every
+/// window; their icons are accent-coloured only in an active window;
+/// everything else is regular and gray.
 @Suite("Sidebar shown path")
 @MainActor
 struct SidebarShownPathTests {
@@ -50,8 +50,7 @@ struct SidebarShownPathTests {
             .workspace(workspace), in: model, currentWorkspaceID: gone, isWindowActive: true))
     }
 
-    /// Tab group rows show ⇧⌘1…⇧⌘9 (owner's decision, October 30, 2026),
-    /// nothing from the tenth group on.
+    /// Tab group rows show ⇧⌘1…⇧⌘9, nothing from the tenth group on.
     @Test func tabGroupRowsShowTheirShortcut() {
         #expect(SidebarShortcut.tabGroup(number: 1) == "⇧⌘1")
         #expect(SidebarShortcut.tabGroup(number: 9) == "⇧⌘9")

@@ -206,7 +206,6 @@ enum PaneMenu {
     static let defaultThemeTitle = "Default"
     static let themeItemIdentifier = NSUserInterfaceItemIdentifier("armadale.pane.theme")
 
-    /// The pane's menu.
     static func make(_ inputs: Inputs, actions: Actions) -> NSMenu {
         let menu = NSMenu(title: "Pane")
         menu.autoenablesItems = false

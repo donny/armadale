@@ -89,8 +89,8 @@ struct SessionPlaceholderView: View {
             ZStack {
                 // No dimming: the pane's theme background and the session's
                 // last output show around the card, as an empty pane's
-                // background does (owner's decision, October 31, 2026). The
-                // clear area still takes a click, which focuses the pane.
+                // background does. The clear area still takes a click, which
+                // focuses the pane.
                 Color.clear
                     .ignoresSafeArea()
                     .contentShape(Rectangle())

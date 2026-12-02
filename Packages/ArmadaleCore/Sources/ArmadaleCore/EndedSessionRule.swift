@@ -47,8 +47,7 @@ public enum EndedPaneAction: Sendable, Hashable {
 /// the placeholder, so what went wrong stays readable: a non-shell program's
 /// non-zero status, a death by signal, an unknown end. Where the pane is
 /// does not matter: a workspace's only pane closes too, and with it the
-/// workspace and its window (October 23, 2026; until then it kept the
-/// placeholder).
+/// workspace and its window.
 public enum EndedSessionRule {
     /// Program names (basenames) that count as the user's shell when a
     /// profile names one explicitly.

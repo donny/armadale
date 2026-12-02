@@ -1,7 +1,7 @@
 import AppKit
 import Testing
 
-/// Settings › Shortcuts is generated from the menu bar.
+/// Help › Keyboard Shortcuts is generated from the menu bar.
 @Suite("Shortcut table")
 @MainActor
 struct ShortcutTableTests {
@@ -45,8 +45,8 @@ struct ShortcutTableTests {
         #expect(shortcut("Next Pane Needing Attention") == "⌃⌘A")
     }
 
-    /// Owner's decision, October 30, 2026: the eighteen numbered commands
-    /// are out of the Window menu but keep their shortcuts and their rows.
+    /// The eighteen numbered commands are out of the Window menu but keep
+    /// their shortcuts and their rows.
     @Test func numberedTabCommandsAreHiddenButKeepTheirShortcutsAndRows() throws {
         _ = NSApplication.shared
         let menu = MainMenu.make(installsSpecialMenus: false)
@@ -105,9 +105,8 @@ struct ShortcutTableTests {
         #expect(MainMenu.isOwnItem(try #require(window.items.first)))
     }
 
-    /// The table is Help › Keyboard Shortcuts since October 29, 2026 (it
-    /// was a Settings tab): the Help item opens it, has no key equivalent
-    /// of its own, and the window shows the same rows.
+    /// The table is Help › Keyboard Shortcuts: the Help item opens it, has
+    /// no key equivalent of its own, and the window shows the same rows.
     @Test func helpOpensTheTableInItsOwnWindow() throws {
         _ = NSApplication.shared
         let menu = MainMenu.make(installsSpecialMenus: false)

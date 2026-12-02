@@ -64,7 +64,7 @@ struct PreferencesTests {
             #expect(defaults.string(forKey: "quitWithRunningSessions") == "keepInMenuBar")
             reloaded.quitWithRunningSessions = .endSessions
             #expect(Preferences(defaults: defaults).quitWithRunningSessions == .endSessions)
-            // The close confirmation keeps its step 4 key.
+            // The close confirmation's key is the one older builds stored.
             #expect(defaults.object(forKey: "confirmClosingRunningSession") as? Bool == false)
         }
     }
@@ -103,9 +103,8 @@ struct PreferencesTests {
         }
     }
 
-    /// General's default profile and directory are gone (step 10: every
-    /// new pane asks); values an older build stored are left unread and
-    /// untouched.
+    /// General has no default profile or directory (every new pane asks);
+    /// values an older build stored are left unread and untouched.
     @Test func theOldDefaultProfileAndDirectoryKeysAreLeftUnread() {
         withSuite { defaults, _ in
             defaults.set("builtin.codex", forKey: "defaultProfileID")

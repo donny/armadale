@@ -76,8 +76,8 @@ struct PaneRecordingTests {
         #expect(!outline(make(nil)).contains { $0.hasPrefix("Record") || $0.hasPrefix("Stop") })
     }
 
-    /// The application's Pane menu has no such item: the shortcut table is
-    /// unchanged.
+    /// No menu of the application has a recording item, so the shortcut
+    /// table has none either.
     @Test func theApplicationsMenusHaveNoRecordingItem() {
         let menu = MainMenu.make(installsSpecialMenus: false)
         func titles(_ menu: NSMenu) -> [String] {
@@ -191,8 +191,8 @@ struct PaneRecordingTests {
     // MARK: Header and tabs
 
     /// The header shows the recording (a dot; no stop button: the pane
-    /// menu's Stop Recording stops it, the owner's decision of November 25,
-    /// 2026) and follows it through a title change.
+    /// menu's Stop Recording stops it) and follows it through a title
+    /// change.
     @Test func theHeaderShowsTheRecordingAndTheMenuStopsIt() async throws {
         let settings = AppSettings.forTesting()
         defer { settings.removeTestDefaults() }
@@ -626,8 +626,8 @@ struct PaneRecordingTests {
         #expect(RecordingFileName.suggested(title: "zsh", date: date, timeZone: utc) == "zsh 2026-11-18 at 11.06.40.cast")
         #expect(RecordingFileName.suggested(title: "~/src: make", date: date, timeZone: utc)
             == "src- make 2026-11-18 at 11.06.40.cast")
-        // A title that is a path, as a shell's often is (seen live: zsh in
-        // /tmp/armrec/w gave "-tmp-armrec-w …"): no leading dash or tilde.
+        // A title that is a path, as a shell's often is (zsh in
+        // /tmp/armrec/w shows that path): no leading dash or tilde.
         #expect(RecordingFileName.cleaned("/tmp/armrec/w") == "tmp-armrec-w")
         #expect(RecordingFileName.cleaned("~/Developer/armadale/") == "Developer-armadale")
         #expect(RecordingFileName.cleaned("-- ~.profile") == "profile")
@@ -728,10 +728,10 @@ struct PaneRecordingTests {
     }
 
     /// The output stopped in the middle of a sequence or a character when
-    /// Record is confirmed (the reviewer's five splits). The pane is not
-    /// disturbed (it equals a terminal fed the same bytes with no
-    /// recording), the recording waits for the sequence to end, and the
-    /// file played back equals the pane.
+    /// Record is confirmed (five splits). The pane is not disturbed (it
+    /// equals a terminal fed the same bytes with no recording), the recording
+    /// waits for the sequence to end, and the file played back equals the
+    /// pane.
     nonisolated static let splits: [(String, [UInt8], [UInt8])] = {
         let sgr: (String, [UInt8], [UInt8]) = ("SGR", Array("\u{1b}[38;5;19".utf8), Array("6mRED".utf8))
         let osc: (String, [UInt8], [UInt8]) = ("OSC title", Array("\u{1b}]0;my ti".utf8), Array("tle\u{07}after".utf8))

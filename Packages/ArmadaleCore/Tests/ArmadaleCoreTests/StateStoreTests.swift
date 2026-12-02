@@ -95,8 +95,8 @@ struct StateStoreTests {
         #expect(loaded.schemaVersion == PersistedState.currentSchemaVersion)
     }
 
-    /// Empty closed workspaces (what closing the last tab group left before
-    /// October 23, 2026) are dropped on load, even the last one; the app
+    /// Empty closed workspaces (what closing the last tab group left in
+    /// earlier builds) are dropped on load, even the last one; the app
     /// then makes a fresh workspace.
     @Test func loadingDropsEmptyClosedWorkspaces() throws {
         let dir = try TempDirectory()

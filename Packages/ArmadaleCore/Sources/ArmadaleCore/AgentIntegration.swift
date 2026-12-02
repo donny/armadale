@@ -20,9 +20,9 @@ import Foundation
 ///   "auto"` rings BEL, and its default `tui.notification_condition =
 ///   "unfocused"` uses focus reports (DECSET 1004), which Armadale's
 ///   SwiftTerm surfaces send, so it rings exactly when the pane is not the
-///   focused one of the key window. Command-line `-c` overrides were tried
-///   and dropped: they make Codex start "without the shared background
-///   server". `notify` and `tui.notification_method = "osc9"` (message text
+///   focused one of the key window. Command-line `-c` overrides are not
+///   used: they make Codex start "without the shared background server".
+///   `notify` and `tui.notification_method = "osc9"` (message text
 ///   instead of a bell) are optional user settings (``hookSnippet(helperPath:)``).
 public struct AgentIntegration: Sendable, Hashable {
     public var flavor: AgentFlavor
@@ -159,16 +159,14 @@ public struct AgentIntegration: Sendable, Hashable {
 
 /// How the New Session dialog's ``SessionOptions`` become command-line
 /// flags for one agent (DESIGN §8 "New sessions", §10). A version fact,
-/// read from the agents' own `--help` on October 24, 2026 (re-run on this
-/// Mac for step 10a): **`claude 2.1.304`** (`-c, --continue`,
+/// read from the agents' own `--help`: **`claude 2.1.304`** (`-c, --continue`,
 /// `--dangerously-skip-permissions`, `--model <model>`; it has no sandbox
 /// flag) and **`codex-cli 0.163.0`** (`--dangerously-bypass-approvals-and-sandbox`,
 /// `-s, --sandbox <SANDBOX_MODE>` with the possible values read-only,
 /// workspace-write and danger-full-access, `-m, --model <MODEL>`; it has no
-/// `--full-auto` any more and no flag to continue, `resume` being a
-/// subcommand). Re-check with the rest of DESIGN §10 when either agent is
-/// upgraded. `nil`: the agent has no flag for that option, which is then
-/// ignored.
+/// `--full-auto` and no flag to continue, `resume` being a subcommand).
+/// Re-check with the rest of DESIGN §10 when either agent is upgraded.
+/// `nil`: the agent has no flag for that option, which is then ignored.
 public struct OptionFlags: Sendable, Hashable {
     public var skipPermissions: String?
     public var continueConversation: String?

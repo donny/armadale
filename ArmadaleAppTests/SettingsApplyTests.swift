@@ -235,8 +235,8 @@ struct SettingsApplyTests {
         controller.window?.close()
     }
 
-    /// The Shortcuts tab moved to Help › Keyboard Shortcuts (October 29,
-    /// 2026); a tab saved under its old name opens General.
+    /// Settings has no Shortcuts tab (the table is Help › Keyboard
+    /// Shortcuts); a tab saved under that name opens General.
     @Test func aSavedShortcutsTabOpensGeneral() throws {
         _ = NSApplication.shared
         let settings = AppSettings.forTesting()
@@ -248,9 +248,9 @@ struct SettingsApplyTests {
         controller.window?.close()
     }
 
-    /// The Favorites tab went on November 16, 2026 (favorites are managed
-    /// in the New Session chooser); a tab saved under its name opens
-    /// General, and Settings has four tabs.
+    /// Settings has no Favorites tab (favorites are managed in the New
+    /// Session chooser); a tab saved under that name opens General, and
+    /// Settings has four tabs.
     @Test func aSavedFavoritesTabOpensGeneral() throws {
         _ = NSApplication.shared
         let settings = AppSettings.forTesting()

@@ -171,7 +171,7 @@ struct CleanExitTests {
         #expect(model.workspaces.first?.name == "Workspace", "the name is free again")
         #expect(model.sessions.isEmpty, "its pane is empty")
         #expect(model.emptyPaneIDs(in: try #require(opened.first)).count == 1)
-        model.fillEmptyPanes() // what opening its window does until step 10c
+        model.fillEmptyPanes() // the user starts a session in the empty pane
         #expect(model.sessions.count == 1)
         #expect(Set(model.sessions.map(\.id)).isDisjoint(with: restored))
     }

@@ -128,7 +128,6 @@ public enum StateStore {
         return (state, decoded.workspaces.count - state.workspaces.count)
     }
 
-    /// Encodes a state document.
     public static func encode(_ state: PersistedState) throws -> Data {
         try makeEncoder().encode(state)
     }

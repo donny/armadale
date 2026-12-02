@@ -2,9 +2,9 @@ import Foundation
 import Testing
 @testable import ArmadaleCore
 
-/// Step 10a: empty panes, `startSession(in:request:)`, the per-session
-/// options and how they reach the launch, and the additive state format
-/// (DESIGN §2, §3, §8 "New sessions").
+/// Empty panes, `startSession(in:request:)`, the per-session options and how
+/// they reach the launch, and the additive state format (DESIGN §2, §3, §8
+/// "New sessions").
 @Suite("New sessions")
 @MainActor
 struct NewSessionTests {
@@ -125,7 +125,7 @@ struct NewSessionTests {
     }
 
     /// A tab of empty panes moves like any other, and its emptied source
-    /// group and workspace go as before.
+    /// group and workspace go too.
     @Test func movingATabOfEmptyPanes() throws {
         let model = AppModel(defaultWorkingDirectory: "/")
         let source = model.newWorkspace(name: "Source")
@@ -215,8 +215,9 @@ struct NewSessionTests {
 
     // MARK: State format
 
-    /// A state file as written before step 10 (schema 1, no favorites, no
-    /// session options, every pane bound to a session) loads unchanged.
+    /// A state file of schema 1 with no favorites, no session options and
+    /// every pane bound to a session (as earlier builds wrote it) loads
+    /// unchanged.
     @Test func aStateFileFromBeforeStep10Loads() throws {
         let json = #"""
         {

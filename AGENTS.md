@@ -45,7 +45,9 @@ loop, and it has worked well:
    never commits.
 2. A separate **reviewer** agent (the same model) reads the diff, is told
    to be adversarial, verifies the implementer's claims with evidence, and
-   does its own live keystroke checks. It never commits or fixes.
+   does its own live keystroke checks. It reads the comments in the
+   diff as well as the code: a comment the change made untrue is a
+   finding. It never commits or fixes.
 3. Findings go back to the implementer as a numbered fix list with
    decisions already made (blocker / medium / low); it fixes and re-verifies.
 4. The coordinating session runs the full build and test command itself,
@@ -305,6 +307,17 @@ the present tense, under section numbers and names the code refers to, so
 keep both; the date, the reason and the evidence (what was measured,
 checked live or rejected) go into Part 2 of `docs/HISTORY.md`, under the
 same section.
+
+**Comments in code.** A comment says what the code cannot: why it is
+so, the limit it works around (the persistence helper, SwiftTerm,
+macOS), an invariant not visible at that spot, a measured number. It
+does not restate what the code or a declaration's name already says.
+It is written like DESIGN.md, in the present tense: no dates, no "used
+to" or "no longer", no who decided it or when. Those go into
+`docs/HISTORY.md`, and the comment may point to its DESIGN.md section
+(`DESIGN §8`). Open work goes into HANDOFF, not into a TODO. A comment
+is checked by nothing, so whoever changes the code it describes changes
+the comment in the same change.
 
 ## Test hosts and tools
 

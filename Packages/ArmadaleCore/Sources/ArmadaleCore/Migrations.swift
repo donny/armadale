@@ -43,11 +43,11 @@ public enum Migrations {
     /// lose something whose loss is unsafe), a step from the previous
     /// version is added here.
     ///
-    /// - 1 → 2 (November 14, 2026) changes nothing but the version. Every
-    ///   shape schema 1 ever had is still decoded by the same additive
-    ///   decoding; the bump is there so released builds refuse the newer
-    ///   file instead of misreading it: 0.1.0 cannot decode an empty pane,
-    ///   and 0.1.1 would drop the orphan reclaim's spared sessions.
+    /// - 1 → 2 changes nothing but the version. Every shape schema 1 ever had
+    ///   is still decoded by the same additive decoding; the bump is there so
+    ///   released builds refuse the newer file instead of misreading it:
+    ///   0.1.0 cannot decode an empty pane, and 0.1.1 would drop the orphan
+    ///   reclaim's spared sessions.
     public static let steps: [Int: Step] = [
         1: { document in
             var document = document

@@ -11,7 +11,7 @@ public enum LaunchDisposition: Sendable, Hashable {
     case markEnded
     /// Leave it unattached until its pane is first shown: no size is known
     /// (saved by an older build), so attaching now would resize its program
-    /// on a guess (owner's decision, November 14, 2026).
+    /// on a guess.
     case leave
 }
 
@@ -34,11 +34,12 @@ public enum LaunchAttachPlan {
     /// attaching, or retrying) for panes nobody has shown. Every client of
     /// a host shares one ssh connection, each attached session holds one of
     /// its sessions, and sshd allows 10 per connection by default
-    /// (`MaxSessions`); past it, by reading, control commands on that
-    /// connection are refused too (a close's kill, listings, the user's own
-    /// new panes). Six leaves room for those. Unverified on a host
-    /// (coordinator's decision of November 14, 2026; the owner may change
-    /// it once checked). Panes the user shows always start.
+    /// (`MaxSessions`); past it ssh opens a connection of its own for each
+    /// further client or command, which needs its own sign-in on a host
+    /// that asks for a password (DESIGN §4 "Restore at launch", §13). Six
+    /// keeps hidden sessions on the shared connection with room left for a
+    /// close's kill, listings and the user's own new panes. Panes the user
+    /// shows always start.
     public static let maximumHiddenAttachedPerHost = 6
 
     /// - `alive` and a saved size: attach at that size.

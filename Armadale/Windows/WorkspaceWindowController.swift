@@ -5,19 +5,18 @@ import SwiftUI
 /// The window of a workspace. Reports every first-responder change, which
 /// is how a click into a pane focuses that pane in the model.
 ///
-/// The sidebar's list never becomes first responder (owner's decision,
-/// October 29, 2026; DESIGN §1): the outline view behind its SwiftUI
-/// `List` takes the keyboard on a click even with no selection, and
-/// `.focusable(false)` on the List does not stop it, so the window refuses
-/// any table or outline view inside ``sidebarView``. A rename field in a
-/// sidebar row is not one and still takes focus. Since the list no longer
-/// takes focus from an open rename field, that field would not notice a
-/// click elsewhere in the sidebar; so a mouse down that lands in the sidebar
-/// outside a rename field calls ``onSidebarMouseDown``, which commits the
-/// window's open rename, as a mouse down in the tab bar does. The click is
-/// hit-tested from the window's frame view, so the title bar's controls and
-/// a window drag above the sidebar (which the sidebar extends behind under
-/// a full-size content view) do not count.
+/// The sidebar's list never becomes first responder (DESIGN §1): the outline
+/// view behind its SwiftUI `List` takes the keyboard on a click even with no
+/// selection, and `.focusable(false)` on the List does not stop it, so the
+/// window refuses any table or outline view inside ``sidebarView``. A rename
+/// field in a sidebar row is not one and still takes focus. Since the list
+/// does not take focus from an open rename field, that field would not notice
+/// a click elsewhere in the sidebar; so a mouse down that lands in the
+/// sidebar outside a rename field calls ``onSidebarMouseDown``, which commits
+/// the window's open rename, as a mouse down in the tab bar does. The click
+/// is hit-tested from the window's frame view, so the title bar's controls
+/// and a window drag above the sidebar (which the sidebar extends behind
+/// under a full-size content view) do not count.
 @MainActor
 final class WorkspaceWindow: NSWindow {
     var onFirstResponderChange: ((NSResponder?) -> Void)?

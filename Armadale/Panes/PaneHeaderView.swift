@@ -45,7 +45,7 @@ struct PaneHeaderModel: Equatable, Sendable {
 /// The header row of a pane card: status glyph, title, working directory,
 /// while the pane is recorded a pulsing red dot, and the
 /// "…" button that opens the pane menu (whose Split Right and Split Down
-/// are the header's way to split; no split buttons, owner's decision).
+/// are the header's way to split; there are no split buttons).
 /// Drawn in the pane's appearance, in the theme's foreground at reduced
 /// opacity; the recording dot in the system red.
 struct PaneHeaderView: View {
@@ -114,9 +114,9 @@ struct PaneHeaderView: View {
     }
 }
 
-/// A header button (today only "…"): a symbol in the theme's foreground at
-/// ``PaneCardStyle/headerButtonOpacity``, full strength under the pointer,
-/// with its label as tooltip.
+/// A header button (the only one is "…"): a symbol in the theme's
+/// foreground at ``PaneCardStyle/headerButtonOpacity``, full strength under
+/// the pointer, with its label as tooltip.
 private struct PaneHeaderButton: View {
     let symbol: String
     let label: String

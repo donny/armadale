@@ -139,9 +139,8 @@ struct TestDefaults {
 
 extension AppModel {
     /// Starts a session, by default the shell on this Mac in the home
-    /// directory, in every empty pane of every workspace (what step 10a's
-    /// interim did with new panes; a quick way to give fixtures sessions).
-    /// Returns the sessions started.
+    /// directory, in every empty pane of every workspace (a quick way to
+    /// give fixtures sessions). Returns the sessions started.
     @discardableResult
     func fillEmptyPanes(
         profile: ProfileID = Profile.shell.id, location: Location = .local, workingDirectory: String = ""
@@ -150,8 +149,7 @@ extension AppModel {
         return workspaces.flatMap { emptyPaneIDs(in: $0.id) }.compactMap { startSession(in: $0, request: request) }
     }
 
-    /// A new tab in `group` whose pane runs `profile` at `location` (what
-    /// File › New Tab with Profile and New Tab on Host made before step 10).
+    /// A new tab in `group` whose pane runs `profile` at `location`.
     func newTab(
         in group: TabGroupID, starting profile: ProfileID, at location: Location = .local,
         workingDirectory: String = ""

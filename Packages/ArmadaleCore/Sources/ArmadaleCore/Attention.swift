@@ -75,7 +75,6 @@ public struct AttentionTracker: Sendable, Hashable {
         return session
     }
 
-    /// Clears one session.
     public mutating func clear(_ session: SessionID) {
         raised[session] = nil
     }

@@ -206,18 +206,17 @@ struct SidebarView: View {
     }
 }
 
-/// The window's shown path in the sidebar and what it looks like (owner's
-/// rules, October 29 and 30, 2026). The shown path is the window's own
-/// workspace, the tab group it shows and that group's selected tab. Its
-/// rows' titles are semibold in every window; its icons are
-/// accent-coloured only while the window looks active. Every other row,
-/// the other workspaces' included, is regular with a gray icon, and in an
-/// inactive window every icon is gray.
+/// The window's shown path in the sidebar and what it looks like (DESIGN §1).
+/// The shown path is the window's own workspace, the tab group it shows and
+/// that group's selected tab. Its rows' titles are semibold in every window;
+/// its icons are accent-coloured only while the window looks active. Every
+/// other row, the other workspaces' included, is regular with a gray icon,
+/// and in an inactive window every icon is gray.
 enum SidebarShownPath {
     /// Whether the row is on the window's shown path: its own workspace,
     /// the tab group it shows, or that group's selected tab. Such rows are
-    /// semibold in every window, active or not (owner's rule, October 30,
-    /// 2026), and are the ones ``isAccented`` colours.
+    /// semibold in every window, active or not, and are the ones
+    /// ``isAccented`` colours.
     @MainActor
     static func contains(_ item: SidebarItem, in model: AppModel, currentWorkspaceID: WorkspaceID) -> Bool {
         guard let workspace = model.workspace(currentWorkspaceID) else { return false }
@@ -256,18 +255,17 @@ enum SidebarShownPath {
     }
 }
 
-/// A sidebar row's mouse actions (owner's decision, October 29, 2026: the
-/// List has no selection): a click anywhere across the row acts on it, a
-/// double click renames it, and a right click shows its own context menu.
-/// The double click is a `TapGesture(count: 2)` added as a
-/// `simultaneousGesture`, as in the tab bar, so the single click acts at
-/// once instead of waiting to see whether a second click follows. While
-/// the row's rename field is up both taps are off, so a click in the field
-/// neither starts another edit nor takes the field's focus away. For
-/// accessibility the row is one button (its children combined, except
-/// while the rename field is up) whose default action acts on it, with a
-/// Rename action, since arrow keys and Full Keyboard Access no longer
-/// reach rows of a List without a selection.
+/// A sidebar row's mouse actions (the List has no selection): a click
+/// anywhere across the row acts on it, a double click renames it, and a
+/// right click shows its own context menu. The double click is a
+/// `TapGesture(count: 2)` added as a `simultaneousGesture`, as in the tab
+/// bar, so the single click acts at once instead of waiting to see whether
+/// a second click follows. While the row's rename field is up both taps
+/// are off, so a click in the field neither starts another edit nor takes
+/// the field's focus away. For accessibility the row is one button (its
+/// children combined, except while the rename field is up) whose default
+/// action acts on it, with a Rename action, since arrow keys and Full
+/// Keyboard Access do not reach rows of a List without a selection.
 struct SidebarRowActions<Menu: View>: ViewModifier {
     let isEditing: Bool
     let activate: () -> Void
@@ -324,10 +322,9 @@ private struct WorkspaceRow: View {
     }
 }
 
-/// The shortcut shown at the end of a tab group row (owner's decision,
-/// October 30, 2026, in place of the group's tab count): ⇧⌘N for the
-/// first nine groups of the window's own workspace, since ⇧⌘N acts on
-/// the key window's workspace (`selectTabGroupByNumber`).
+/// The shortcut shown at the end of a tab group row, in place of its tab
+/// count: ⇧⌘N for the first nine groups of the window's own workspace,
+/// since ⇧⌘N acts on the key window's workspace (`selectTabGroupByNumber`).
 enum SidebarShortcut {
     static func tabGroup(number: Int) -> String? {
         (1...9).contains(number) ? "⇧⌘\(number)" : nil

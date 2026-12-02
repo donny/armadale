@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import ArmadaleCore
 
-/// Step 4 intents: tab groups, tab navigation, close-others, moves, and
+/// Hierarchy intents: tab groups, tab navigation, close-others, moves, and
 /// pane focus / resize / zoom through ``PaneLayout``.
 @Suite("AppModel hierarchy")
 @MainActor
@@ -52,7 +52,7 @@ struct HierarchyTests {
     }
 
     /// Closing a workspace's last tab group deletes the workspace when
-    /// others exist; they are untouched (DESIGN §8, October 23, 2026).
+    /// others exist; they are untouched (DESIGN §8).
     @Test func closingLastTabGroupDeletesTheWorkspace() throws {
         let (model, ws, g1) = makeModel()
         let other = model.newWorkspace(name: "Other")
@@ -218,8 +218,8 @@ struct HierarchyTests {
         #expect(model.selectedTab(in: ws)?.id == t2)
     }
 
-    /// A group without tabs is no longer kept by any intent; one from a
-    /// hand-edited file must still not break navigation.
+    /// No intent keeps a group without tabs; one from a hand-edited file
+    /// must still not break navigation.
     @Test func adjacentTabInEmptyGroupDoesNothing() throws {
         let empty = TabGroup(name: "Empty", tabs: [])
         let g1 = empty.id
@@ -243,7 +243,7 @@ struct HierarchyTests {
         return (model, ws, p1, p2, p3)
     }
 
-    /// A split no longer copies the pane's profile and directory: the new
+    /// A split does not copy the pane's profile and directory: the new
     /// pane is empty and asks (DESIGN §8 "New sessions").
     @Test func splitFocusedPaneMakesAnEmptyPane() throws {
         let (model, ws, _) = makeModel()

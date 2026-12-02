@@ -44,7 +44,7 @@ struct SpawnRequest: Sendable {
 /// inherits neither the app's blocked nor its ignored signals. On macOS 27
 /// `SETSID` plus an open of the slave does not acquire a controlling
 /// terminal, so the trampoline does `ioctl(TIOCSCTTY)` and then `execv`s the
-/// real program (docs/DESIGN.md section 7). Ported from the verified spike.
+/// real program (docs/DESIGN.md section 7).
 func spawnOnPTY(_ request: SpawnRequest, helper: String) throws(SpawnError) -> PTYChild {
     let (master, slave, slavePath) = try openPTY(size: request.size)
     // Keep `slave` open until posix_spawn returns: if the last slave fd closes

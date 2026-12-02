@@ -306,8 +306,8 @@ struct RemoteRegistryTests {
         #expect((controller.activeBackend as? RemoteZmxBackend) === f.registry.remoteBackend(for: f.host))
     }
 
-    /// File › New Tab on Host and New Tab with Profile are gone (step 10:
-    /// every new pane asks, and the New Session dialog picks the host).
+    /// File has no New Tab on Host or New Tab with Profile: every new pane
+    /// asks, and the New Session dialog picks the host.
     @Test func theFileMenuHasNoHostOrProfileSubmenus() throws {
         let main = MainMenu.make(installsSpecialMenus: false)
         let file = try #require(main.items.first { $0.title == "File" }?.submenu)
@@ -585,8 +585,8 @@ struct RemoteLaunchAttachTests {
         #expect(await eventually { hidden.state == .attached }, "listed again, then reconnected")
     }
 
-    /// A pane shown in this run keeps today's behaviour: its retry may
-    /// start a sign-in (it is on screen to answer it).
+    /// A pane shown in this run is not held back: its retry may start a
+    /// sign-in (it is on screen to answer it).
     @Test func aShownPanesRetryIsNotHeldBack() async throws {
         let f = try makeFixture(
             count: 1, sized: 1, schedule: ReconnectSchedule(initialDelay: .milliseconds(50), budget: .seconds(5))
@@ -643,7 +643,7 @@ struct RemoteLaunchAttachTests {
         f.registry.setWindowOpen(true, for: workspace)
         #expect(await eventually { f.transport.commands.count > commands }, "retries once it opens")
     }
-    // MARK: Round 3
+    // MARK: Stopped sessions and shown panes
 
     private var quick: ReconnectSchedule { ReconnectSchedule(initialDelay: .milliseconds(50), budget: .seconds(5)) }
 

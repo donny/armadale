@@ -111,7 +111,6 @@ public struct LaunchResolver: Sendable {
         "DYLD_", "__XPC_DYLD_", "__XCODE_", "ITERM_", "KITTY_", "GHOSTTY_", "WEZTERM_", "ARMADALE_",
     ]
 
-    /// Resolves `session`.
     public func resolve(_ session: Session) -> ResolvedLaunch {
         let shell = context.loginShell
         let shellName = (shell as NSString).lastPathComponent

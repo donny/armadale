@@ -200,7 +200,7 @@ struct SSHConfigAliasesTests {
         #expect(try FileManager.default.contentsOfDirectory(atPath: home.ssh) == before)
     }
 
-    // MARK: After the review
+    // MARK: Unusable aliases, quoting, includes and limits
 
     /// Only aliases ``Host/destinationProblem(_:)`` accepts are offered.
     @Test func aliasesADestinationCannotUseAreLeftOut() {

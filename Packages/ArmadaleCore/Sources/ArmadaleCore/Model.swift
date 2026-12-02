@@ -52,7 +52,6 @@ public struct WindowState: Codable, Sendable, Hashable {
     public var frame: WindowFrame?
     /// Width of the sidebar in points, or `nil` for the default.
     public var sidebarWidth: Double?
-    /// Whether the sidebar is collapsed.
     public var sidebarCollapsed: Bool
     /// Whether the window was open at last save; open windows are restored at launch.
     public var isOpen: Bool
@@ -81,8 +80,9 @@ public struct WindowState: Codable, Sendable, Hashable {
         sidebarWidth = try container.decodeIfPresent(Double.self, forKey: .sidebarWidth)
         sidebarCollapsed = try container.decode(Bool.self, forKey: .sidebarCollapsed)
         isOpen = try container.decode(Bool.self, forKey: .isOpen)
-        // Added after step 9; windows saved before it were not full screen
-        // as far as anyone can tell (their frame may be a full-screen one).
+        // Absent in files written before 0.1.0, whose windows were not
+        // full screen as far as anyone can tell (their frame may be a
+        // full-screen one).
         isFullScreen = try container.decodeIfPresent(Bool.self, forKey: .isFullScreen) ?? false
     }
 }
@@ -216,8 +216,8 @@ public struct Session: Identifiable, Codable, Sendable, Hashable {
     public var runtimeVersion: String?
     /// The per-session choices the session was started with
     /// (``SessionOptions``), so a respawn keeps them
-    /// (``AppModel/launchForRespawn(of:)``). `nil` for sessions saved
-    /// before October 24, 2026, which respawn from their profile alone.
+    /// (``AppModel/launchForRespawn(of:)``). `nil` for sessions saved by
+    /// 0.1.0 and earlier, which respawn from their profile alone.
     public var options: SessionOptions?
     /// The grid size last applied to the program's terminal while Armadale
     /// was attached (the size given to the create or attach, then every
@@ -594,7 +594,8 @@ public struct Profile: Identifiable, Codable, Sendable, Hashable {
         arguments = try container.decode([String].self, forKey: .arguments)
         environment = try container.decode([String: String].self, forKey: .environment)
         icon = try container.decode(String.self, forKey: .icon)
-        // Added in step 7; profiles saved before it get the default.
+        // Absent in files written before 0.1.0: those profiles get the
+        // default.
         attentionIntegration = try container.decodeIfPresent(Bool.self, forKey: .attentionIntegration) ?? true
     }
 

@@ -20,7 +20,6 @@ struct LastQuitRecord: Codable, Equatable, Sendable {
     /// sessions; cleared when a later quit's sessions are found alive.
     var lossSeenAt: Date?
 
-    /// One quit.
     struct Quit: Codable, Equatable, Sendable {
         var time: Date
         var kind: Kind
@@ -33,7 +32,6 @@ struct LastQuitRecord: Codable, Equatable, Sendable {
         var sessions: [SessionID]
     }
 
-    /// What kind of quit it was.
     enum Kind: String, Codable, Sendable {
         /// A quit the user made that went straight through: the status
         /// menu's Quit, Keep Sessions Running, ⌘Q in menu bar mode, a quit

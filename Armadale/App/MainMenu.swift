@@ -143,9 +143,9 @@ enum MainMenu {
         // Shift mask, not as "}" or "!". That is the form that displays as
         // ⇧⌘] / ⇧⌘1, and since macOS 12 AppKit matches menu key equivalents
         // by key, with automatic key-equivalent localization for the current
-        // layout (`NSMenuItem.allowsAutomaticKeyEquivalentLocalization`,
-        // on by default). Verified on macOS 27 in step 4: ⇧⌘1 / ⇧⌘2 select
-        // tab groups (not tabs, which ⌘1 would), ⇧⌘] / ⇧⌘[ change tabs.
+        // layout (`NSMenuItem.allowsAutomaticKeyEquivalentLocalization`, on
+        // by default). Verified on macOS 27: ⇧⌘1 / ⇧⌘2 select tab groups (not
+        // tabs, which ⌘1 would), ⇧⌘] / ⇧⌘[ change tabs.
         let window = submenu("Window", in: main)
         window.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
         window.addItem(withTitle: "Zoom", action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
@@ -168,10 +168,10 @@ enum MainMenu {
         previousControl.keyEquivalentModifierMask = [.control, .shift]
         hideAlternate(previousControl)
         window.addItem(.separator())
-        // ⌘1…⌘9 and ⇧⌘1…⇧⌘9 are hidden commands (owner's decision, October
-        // 30, 2026): eighteen "Show Tab N" rows crowded the menu. The tab
-        // bar shows ⌘N on each tab and the sidebar ⇧⌘N on each tab group;
-        // the shortcuts still work and Help › Keyboard Shortcuts lists them.
+        // ⌘1…⌘9 and ⇧⌘1…⇧⌘9 are hidden commands: eighteen "Show Tab N"
+        // rows would crowd the menu. The tab bar shows ⌘N on each tab and
+        // the sidebar ⇧⌘N on each tab group; the shortcuts still work and
+        // Help › Keyboard Shortcuts lists them.
         for number in 1...9 {
             let item = window.addItem(
                 withTitle: number == 9 ? "Show Last Tab" : "Show Tab \(number)",

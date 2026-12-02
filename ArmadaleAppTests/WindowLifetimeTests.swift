@@ -84,12 +84,12 @@ struct WindowLifetimeTests {
         print("DEINIT controller: \(weakController == nil), content: \(weakContent == nil), window: \(weakWindow == nil)")
     }
 
-    /// Closing a workspace's last pane deletes the workspace (DESIGN §8,
-    /// October 23, 2026), with another workspace left or none, by ⌘W or by
-    /// its session's clean exit (DESIGN §4, "Ended"): its window closes
-    /// exactly once, reports its close once, the controller is released by
-    /// its owner as `AppDelegate` releases it, and the session is retired
-    /// once (its log and exit file go then).
+    /// Closing a workspace's last pane deletes the workspace (DESIGN §8),
+    /// with another workspace left or none, by ⌘W or by its session's clean
+    /// exit (DESIGN §4, "Ended"): its window closes exactly once, reports its
+    /// close once, the controller is released by its owner as `AppDelegate`
+    /// releases it, and the session is retired once (its log and exit file go
+    /// then).
     @Test(arguments: [true, false], [false, true])
     func closingTheLastPaneDeletesTheWorkspaceAndClosesItsWindowOnce(
         otherWorkspace: Bool, byCleanExit: Bool

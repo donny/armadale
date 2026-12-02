@@ -101,11 +101,11 @@ struct SavedGridPaneTests {
     }
 }
 
-/// Measurement and guard for relaunch: a restored session whose pane is on
-/// screen at launch is attached once, at its laid-out size, and sent no
-/// resize afterwards (the cause of the extra SIGWINCH recorded in
-/// HANDOFF.md was looked for here; docs/HISTORY.md, section 8). The
-/// window is laid out but never ordered on screen.
+/// Relaunch: a restored session whose pane is on screen at launch is
+/// attached once, at its laid-out size, and sent no resize afterwards (the
+/// SIGWINCH a full-screen program gets at every attach is the persistence
+/// helper's; docs/HISTORY.md, section 8). The window is laid out but never
+/// ordered on screen.
 @Suite("Relaunch of a visible pane")
 @MainActor
 struct RelaunchResizeTests {

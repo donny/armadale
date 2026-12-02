@@ -3,8 +3,8 @@ import Observation
 
 /// What closing a pane or tab ended up closing. Closing cascades upward:
 /// the last pane closes its tab, the last tab removes its tab group, and the
-/// last tab group deletes the workspace, even the only one (DESIGN §8,
-/// October 23, 2026: an empty workspace is never kept).
+/// last tab group deletes the workspace, even the only one (DESIGN §8:
+/// an empty workspace is never kept).
 public enum CloseResult: Equatable, Sendable {
     /// Nothing matched the ID.
     case notFound
@@ -255,7 +255,6 @@ public final class AppModel {
         return workspace.id
     }
 
-    /// Renames a workspace.
     public func renameWorkspace(_ id: WorkspaceID, to name: String) {
         mutateWorkspace(id) { $0.name = name }
     }
@@ -318,7 +317,6 @@ public final class AppModel {
         return group.id
     }
 
-    /// Renames a tab group.
     public func renameTabGroup(_ id: TabGroupID, to name: String) {
         mutateTabGroup(id) { $0.name = name }
     }
@@ -449,12 +447,12 @@ public final class AppModel {
     /// and workspaces. `index` counts positions in the destination *after*
     /// the tab has been removed from its source, and is clamped to the valid
     /// range. The moved tab becomes selected in its new group. A source group
-    /// left without tabs is removed, as closing its last tab removes it,
-    /// and so is its workspace if that was its last group (October 23,
-    /// 2026: a tab group is never kept without tabs, nor a workspace
-    /// without tab groups); the window of a removed workspace closes. If
-    /// the removed group was its workspace's selected group and the target
-    /// is in the same workspace, the target becomes the selected group.
+    /// left without tabs is removed, as closing its last tab removes it, and
+    /// so is its workspace if that was its last group (a tab group is never
+    /// kept without tabs, nor a workspace without tab groups); the window of
+    /// a removed workspace closes. If the removed group was its workspace's
+    /// selected group and the target is in the same workspace, the target
+    /// becomes the selected group.
     public func moveTab(_ id: TabID, to tabGroupID: TabGroupID, index: Int) {
         guard let source = path(ofTab: id), path(ofTabGroup: tabGroupID) != nil else { return }
         let tab = workspaces[source.workspace].tabGroups[source.tabGroup].tabs.remove(at: source.tab)

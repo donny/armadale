@@ -3,8 +3,8 @@ import ArmadaleCore
 import SwiftUI
 
 /// Settings › General: notifications, close confirmation, quitting with
-/// running sessions, updates. (The default profile and directory went with
-/// step 10: every new pane asks, DESIGN §8 "New sessions".)
+/// running sessions, updates. (There is no default profile or directory:
+/// every new pane asks, DESIGN §8 "New sessions".)
 struct GeneralSettingsView: View {
     @Bindable var preferences: Preferences
     @Bindable var updates: UpdateSettings

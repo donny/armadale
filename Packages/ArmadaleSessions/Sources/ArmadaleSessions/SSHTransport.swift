@@ -269,7 +269,6 @@ public struct OpenSSHTransport: SSHTransport {
         return digest.prefix(controlTokenLength / 2).map { String(format: "%02x", $0) }.joined()
     }
 
-    /// The host's control socket.
     public func controlPath(for host: ArmadaleCore.Host) -> String {
         controlDirectory + "/" + Self.controlToken(for: host)
     }

@@ -3,9 +3,9 @@ import ArmadaleCore
 import Testing
 @testable import Armadale
 
-/// The tab bar's native look (DESIGN §8, October 30, 2026): its height,
-/// the shared tab widths inside the track, where dividers are drawn, where
-/// the track scrolls to (``TrackScroll``), and which tab a middle click hits.
+/// The tab bar's native look (DESIGN §8): its height, the shared tab
+/// widths inside the track, where dividers are drawn, where the track
+/// scrolls to (``TrackScroll``), and which tab a middle click hits.
 @Suite("Tab bar style")
 @MainActor
 struct TabBarStyleTests {
@@ -228,8 +228,8 @@ struct TabBarStyleTests {
     }
 }
 
-/// Review fixes (October 30, 2026): badges never outshine their titles, and
-/// Increase Contrast strengthens every hairline.
+/// Badges never outshine their titles, and Increase Contrast strengthens
+/// every hairline.
 @Suite("Tab bar style: contrast")
 @MainActor
 struct TabBarContrastTests {

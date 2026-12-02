@@ -13,10 +13,11 @@ import TerminalSurface
 @MainActor
 @Observable
 final class Preferences {
-    /// UserDefaults keys. `confirmClosingRunningSession` predates this type.
-    /// (`defaultProfileID` and `defaultWorkingDirectory`, General's default
-    /// profile and directory until step 10, are left in the domain unread:
-    /// every new pane asks instead, DESIGN §8 "New sessions".)
+    /// UserDefaults keys. `confirmClosingRunningSession` is the key older
+    /// builds stored; it keeps its name. (`defaultProfileID` and
+    /// `defaultWorkingDirectory`, written by older builds, are left in the
+    /// domain unread: every new pane asks instead, DESIGN §8 "New
+    /// sessions".)
     enum Key {
         static let confirmClosingRunningSession = "confirmClosingRunningSession"
         static let fontName = "fontName"

@@ -3,8 +3,8 @@
 public struct PersistedState: Codable, Sendable, Hashable {
     /// The schema version this build reads and writes. Files of an older
     /// version are upgraded by ``Migrations``; a newer one is refused
-    /// (DESIGN §3 has the rule for when it is bumped). 2 since November
-    /// 14, 2026 (``Migrations/steps``).
+    /// (DESIGN §3 has the rule for when it is bumped; ``Migrations/steps``
+    /// has each version).
     public static let currentSchemaVersion = 2
 
     public var schemaVersion: Int
@@ -12,22 +12,22 @@ public struct PersistedState: Codable, Sendable, Hashable {
     public var sessions: [Session]
     public var hosts: [Host]
     public var profiles: [Profile]
-    /// Saved session recipes, in the order the user keeps them. Added on
-    /// October 24, 2026, in schema 1: absent decodes as none.
+    /// Saved session recipes, in the order the user keeps them. Absent in
+    /// older schema 1 files: decodes as none.
     public var favorites: [Favorite]
     /// Live local sessions that no saved session refers to and that the
     /// launch's orphan reclaim must leave running: they were found at a
     /// launch whose saved sessions were not known to be complete (DESIGN
-    /// §4, "Housekeeping"). Sorted; never also in `sessions`. Added on
-    /// November 14, 2026, in schema 1 (absent decodes as none); 0.1.1
-    /// would drop it, one reason for schema 2.
+    /// §4, "Housekeeping"). Sorted; never also in `sessions`. Absent in
+    /// older schema 1 files (decodes as none); 0.1.1 would drop it, one
+    /// reason for schema 2.
     public var sparedSessionIDs: [SessionID]
     /// The saved sessions are not known to be everything Armadale created:
     /// set at a launch whose state did not load cleanly (missing,
     /// unreadable, recovered from a backup), cleared once the sessions
     /// running at that launch are recorded in `sparedSessionIDs`. While it
-    /// is set the orphan reclaim ends nothing. Added on November 14, 2026,
-    /// in schema 1: absent decodes as false.
+    /// is set the orphan reclaim ends nothing. Absent in older schema 1
+    /// files: decodes as false.
     public var sessionListIncomplete: Bool
 
     public init(
@@ -74,8 +74,8 @@ public struct PersistedState: Codable, Sendable, Hashable {
 
 extension PersistedState {
     /// Whether `workspace` is a closed window with no tab groups: what
-    /// closing a workspace's last group left behind before October 23,
-    /// 2026, when it started deleting the workspace instead (DESIGN §3, §8).
+    /// closing a workspace's last group leaves behind in older builds
+    /// (closing it deletes the workspace; DESIGN §3, §8).
     public static func isEmptyClosedWorkspace(_ workspace: Workspace) -> Bool {
         workspace.tabGroups.isEmpty && workspace.window?.isOpen == false
     }

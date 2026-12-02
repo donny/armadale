@@ -4,7 +4,7 @@ import ArmadaleCore
 /// What the launch does about the state directory's lock (docs/DESIGN.md
 /// section 8, "App lifecycle"; the lock itself is ``StateLock``). Only a
 /// lock held by another process stops a launch; one that cannot be taken
-/// at all is logged and the app runs as it did before the lock existed.
+/// at all is logged and the app runs without one.
 enum InstanceLock {
     /// A launch that must not go on: another process owns the state
     /// directory.

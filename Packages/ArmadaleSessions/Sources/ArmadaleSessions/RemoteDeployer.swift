@@ -57,7 +57,6 @@ public struct RemoteLayout: Sendable, Hashable {
 
 /// The outcome of making sure a host has the helper.
 public struct RemoteDeployment: Sendable, Hashable {
-    /// The host's platform.
     public var platform: RemotePlatform?
     public var version: String
     /// The helper was uploaded now (it was missing, of the wrong size, or a

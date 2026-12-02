@@ -113,6 +113,11 @@ under it, their commits:
 - November 26, 2026: the documents read through and corrected where
   they no longer said what is true; no code changed (`docs/HISTORY.md`,
   "the documents, read through").
+- December 2, 2026: a rule for comments in code in AGENTS.md (why, not
+  what; no dates or decision history; the reviewer reads them), and
+  the comments of 61 Swift files brought in line with it, comments
+  only; five found untrue were corrected (`docs/HISTORY.md`, "a rule
+  for comments in code").
 
 ## Next
 

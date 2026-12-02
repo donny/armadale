@@ -721,9 +721,9 @@ struct NewSessionChooserTests {
     }
 
     /// The empty pane itself takes keyboard focus, so the arrows, Return
-    /// and Escape reach it (the Return bug of October 23, 2026 came from a
-    /// pane without a terminal that did not); Return and Escape only while
-    /// it is not an unfocused pane of a split; other keys do nothing.
+    /// and Escape reach it (a pane without a terminal must take it, or
+    /// Return reaches nothing); Return and Escape only while it is not an
+    /// unfocused pane of a split; other keys do nothing.
     @Test func theEmptyPaneIsFirstResponderAndTakesTheKeys() throws {
         let (model, actions, settings, workspace) = fixture()
         defer { settings.removeTestDefaults() }

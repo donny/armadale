@@ -202,7 +202,8 @@ final class ThemeCatalog {
             selection: TerminalColor(hex: selection))
     }
 
-    /// Armadale's own light theme (the step 2–4 default).
+    /// Armadale's own light theme, the default for light mode
+    /// (``defaultLightID``).
     static let armadaleLight = theme(
         "Armadale Light",
         ansi: [0x1D1F21, 0xC82829, 0x718C00, 0xB07D00, 0x4271AE, 0x8959A8, 0x3E999F, 0xA6A6A6,

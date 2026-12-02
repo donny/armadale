@@ -6,7 +6,7 @@ import Observation
 /// "Quitting with running sessions"). Pure, so the rule is testable apart
 /// from AppKit; ``AppDelegate/applicationShouldTerminate(_:)`` acts on it.
 enum QuitDecision: Equatable, Sendable {
-    /// Quit as before: hang up every client, sessions keep running.
+    /// Quit at once: hang up every client, sessions keep running.
     case quitNow
     /// Ask with the alert: keep running in the menu bar, end the sessions
     /// and quit, or cancel. Carries the number of running sessions.
@@ -124,7 +124,7 @@ enum UpdateQuitDecision: Equatable, Sendable {
 /// on macOS 27 the system refuses it after a real click on the status
 /// item: the active app keeps the focus and the window opens behind it.
 /// Activating *from* the frontmost app, as if it had yielded, is let
-/// through (measured November 9, 2026).
+/// through (measured; docs/HISTORY.md, section 8, "Activation").
 enum AppActivation {
     /// The app to take activation from: the frontmost app when it is
     /// another one; `nil` (a plain `NSApp.activate()`) when Armadale is

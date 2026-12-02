@@ -1,9 +1,9 @@
 import AppKit
 import Testing
 
-/// The sidebar's list never takes keyboard focus (DESIGN §1, October 29,
-/// 2026): ``WorkspaceWindow`` refuses a table or outline view inside its
-/// sidebar, and only that.
+/// The sidebar's list never takes keyboard focus (DESIGN §1):
+/// ``WorkspaceWindow`` refuses a table or outline view inside its sidebar,
+/// and only that.
 @Suite("Sidebar focus")
 @MainActor
 struct SidebarFocusTests {

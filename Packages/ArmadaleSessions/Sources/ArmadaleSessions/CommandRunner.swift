@@ -43,7 +43,6 @@ public actor CommandRunner {
         }
     }
 
-    /// The command could not be started.
     public struct LaunchFailed: Error, CustomStringConvertible, Sendable {
         public let executable: String
         public let reason: String

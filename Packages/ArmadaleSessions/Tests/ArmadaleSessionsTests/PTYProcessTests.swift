@@ -118,9 +118,9 @@ struct PTYProcessTests {
         // Digits of 1…1,000,000 plus "\r\n" per line.
         let digits = 9 * 1 + 90 * 2 + 900 * 3 + 9_000 * 4 + 90_000 * 5 + 900_000 * 6 + 7
         // The full gate (five packages' tests in one process) has produced
-        // exactly three extra bytes a few times (October 23, 2026; see
-        // HANDOFF.md); when the count is off, say where the stream first
-        // differs so the next failure can be read.
+        // exactly three extra bytes a few times (docs/HISTORY.md, "three
+        // extra bytes in a flood test"); when the count is off, say where
+        // the stream first differs so the next failure can be read.
         #expect(bytes.count == digits + 2 * 1_000_000, Self.describeMismatch(bytes, sizes: sizes, tty: process.ttyPath))
         #expect(bytes.reduce(0) { $0 + ($1 == 10 ? 1 : 0) } == 1_000_000)
         #expect(bytes.suffix(9) == Array("1000000\r\n".utf8))

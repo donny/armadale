@@ -42,7 +42,6 @@ public struct ZmxRuntime: Sendable, Hashable {
 
     // MARK: Directory
 
-    /// The runtime directory could not be set up.
     public struct SetupError: Error, CustomStringConvertible, Sendable {
         public let description: String
     }
@@ -116,14 +115,13 @@ public struct ZmxRuntime: Sendable, Hashable {
         return SessionID(raw: raw)
     }
 
-    /// The socket of session `id`.
     public func socketPath(for id: SessionID) -> String {
         directory + "/" + Self.sessionName(for: id)
     }
 
     /// Armadale sessions whose socket exists in the runtime directory,
     /// whether or not a listing names them: a stopped daemon is left out of
-    /// a listing that still succeeds (checked November 14, 2026). A stale
+    /// a listing that still succeeds (checked with `kill -STOP`). A stale
     /// socket of an ended session counts too.
     public func sessionsWithSockets() -> Set<SessionID> {
         guard let names = try? FileManager.default.contentsOfDirectory(atPath: directory) else { return [] }

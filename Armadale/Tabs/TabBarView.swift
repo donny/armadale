@@ -363,20 +363,19 @@ struct TabBarView: View {
 }
 
 /// The look of the tab bar: the native macOS 27 window tab bar (Terminal's
-/// Window › Show Tab Bar), measured on October 30, 2026 (DESIGN §8). A
-/// capsule track holds every tab; the selected tab is a raised pill inset
-/// in it; plain tabs are separated by hairline dividers; "+" is a circle
-/// outside the track. Each colour is a black or white tint picked by the
-/// view's appearance (light or dark), its strength chosen so that the
-/// pixels on screen match screenshots of the native bar in both
-/// appearances; the native bar's own tints are not exposed as named
-/// system colours.
+/// Window › Show Tab Bar), measured (DESIGN §8). A capsule track holds every
+/// tab; the selected tab is a raised pill inset in it; plain tabs are
+/// separated by hairline dividers; "+" is a circle outside the track. Each
+/// colour is a black or white tint picked by the view's appearance (light or
+/// dark), its strength chosen so that the pixels on screen match screenshots
+/// of the native bar in both appearances; the native bar's own tints are not
+/// exposed as named system colours.
 enum TabBarStyle {
-    /// Whether a tab shows its steady recording dot (DESIGN §8, "Recording
-    /// a pane"): only while the window's sidebar is hidden. With the
-    /// sidebar showing, its tab row's pulsing dot says it, and one red mark
-    /// per recording is enough (the owner, November 25, 2026); hidden, the
-    /// tab bar's dot is all that shows a recording in a background tab.
+    /// Whether a tab shows its steady recording dot (DESIGN §8, "Recording a
+    /// pane"): only while the window's sidebar is hidden. With the sidebar
+    /// showing, its tab row's pulsing dot says it, and one red mark per
+    /// recording is enough; hidden, the tab bar's dot is all that shows a
+    /// recording in a background tab.
     static func showsRecordingDot(isRecording: Bool, isSidebarShowing: Bool) -> Bool {
         isRecording && !isSidebarShowing
     }

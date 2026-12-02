@@ -3,8 +3,8 @@ import Foundation
 
 extension AppModel {
     /// Starts a session (by default the shell, locally, in the home
-    /// directory) in every empty pane of every workspace, as step 10a's
-    /// interim did with new panes. Returns the sessions started.
+    /// directory) in every empty pane of every workspace. Returns the
+    /// sessions started.
     @discardableResult
     func fillEmptyPanes(
         profile: ProfileID = Profile.shell.id, location: Location = .local, workingDirectory: String = ""

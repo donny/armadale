@@ -80,8 +80,8 @@ final class WorkspaceActions {
     }
 
     /// ⌘D / ⇧⌘D: splits the focused pane. The new pane starts empty (a
-    /// split no longer copies the pane's profile and directory) and asks
-    /// like any new pane.
+    /// split does not copy the pane's profile or directory) and asks like
+    /// any new pane.
     func splitFocusedPane(axis: ArmadaleCore.Axis) {
         noteFocusedSession(beforeCreatingIn: workspaceID)
         _ = model.splitFocusedPane(axis: axis, in: workspaceID)

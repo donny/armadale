@@ -4,8 +4,8 @@ import SwiftUI
 /// Help › Keyboard Shortcuts: one window with the read-only table of key
 /// equivalents, generated from the menu bar (``ShortcutTable``). It is
 /// reference, not configuration, which is why it lives under Help and not
-/// in Settings (moved on October 29, 2026). The app keeps a single
-/// instance; it is ordered out in menu bar mode like Settings.
+/// in Settings. The app keeps a single instance; it is ordered out in
+/// menu bar mode like Settings.
 @MainActor
 final class ShortcutsWindowController: NSWindowController, NSWindowDelegate, NSMenuItemValidation {
     static let title = "Keyboard Shortcuts"

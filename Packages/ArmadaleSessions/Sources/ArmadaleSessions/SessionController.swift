@@ -132,7 +132,6 @@ public final class SessionController {
         madeSurface = made
         return made
     }
-    /// Whether ``surface`` has been made yet.
     public var hasSurface: Bool { madeSurface != nil }
     @ObservationIgnored private var madeSurface: (any TerminalSurface)?
     @ObservationIgnored private var makeSurface: @MainActor () -> any TerminalSurface
@@ -506,7 +505,6 @@ public final class SessionController {
     /// controller was made, or since the respawn that made it).
     @ObservationIgnored private var hasBeenAttached = false
 
-    /// Whether a recording is running.
     public var isRecording: Bool { recording != nil }
 
     /// Starts recording the pane into a new file at `url` (asciicast v2;

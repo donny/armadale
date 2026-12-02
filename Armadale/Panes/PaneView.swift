@@ -44,8 +44,7 @@ final class PaneView: NSView {
     /// How the pane shows focus: every card has a hairline border; with
     /// several panes on screen the focused one gets the accent border
     /// instead (``PaneCardStyle/border(for:foreground:)``). The others keep
-    /// their terminal's own background (an earlier dimming overlay was
-    /// dropped on October 23, 2026).
+    /// their terminal's own background.
     enum FocusStyle: Equatable {
         case alone, focused, unfocused
     }
@@ -306,8 +305,7 @@ final class PaneView: NSView {
         }
         // SwiftTerm soft-resets the terminal when its font or size changes,
         // which shows the cursor again: keep it hidden under a placeholder,
-        // after the font is applied (seen live: a pane theme chosen on an
-        // ended pane, before the surface skipped unchanged fonts).
+        // after the font is applied.
         if placeholder != nil { surface.setCursorVisible(false) }
         PaneCardStyle.apply(to: self, overlay: focusOverlay, style: focusStyle, theme: appearance.theme)
         updateHeader(foreground: appearance.theme.foreground)

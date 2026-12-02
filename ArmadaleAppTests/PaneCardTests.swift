@@ -65,8 +65,8 @@ struct PaneCardTests {
         #expect(PaneCardStyle.menuOrigin(inHeaderOf: size, menuWidth: room + 9, roomRightOfHeader: 8).x < buttonLeading)
     }
 
-    /// The header's one button: "…" (the split buttons were dropped; the
-    /// pane menu splits).
+    /// The header's one button: "…" (no split buttons; the pane menu
+    /// splits).
     @Test func theEllipsisIsTheHeadersOnlyButton() {
         let size = NSSize(width: 300, height: PaneCardStyle.headerHeight)
         #expect(PaneCardStyle.headerButtonSize == NSSize(width: 24, height: 20))

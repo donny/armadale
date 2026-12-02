@@ -67,7 +67,7 @@ extension SessionRegistry {
     /// schedule. Needs the user: stop retrying (Reconnect, or showing the
     /// pane, may prompt) and wait for a sign-in elsewhere, after which the
     /// host is listed again and this session reconnects. Answered: connect.
-    /// A pane shown in this run retries as it always has.
+    /// A pane shown in this run skips the listing (it may prompt).
     func retryPreflight(for controller: SessionController) async -> SessionController.RetryPreflight {
         let id = controller.session.id
         guard paneViews.view(for: id) == nil, let host = controller.session.remoteHostID,

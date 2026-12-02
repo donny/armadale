@@ -96,8 +96,7 @@ struct StateSaverTests {
     }
 
     /// A newer snapshot scheduled during the backoff replaces the failed
-    /// one, and is written at the retry's time (not after the debounce:
-    /// item 4 of the review, November 14, 2026).
+    /// one, and is written at the retry's time (not after the debounce).
     @Test func newerSnapshotWinsOverFailedOne() async throws {
         final class Switch { var fail = true }
         let failing = Switch()

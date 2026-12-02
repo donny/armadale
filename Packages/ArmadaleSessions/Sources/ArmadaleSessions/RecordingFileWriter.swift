@@ -77,7 +77,6 @@ public final class RecordingFileWriter: Sendable {
 
     // MARK: Handing over
 
-    /// The header line.
     public func header(columns: Int, rows: Int, timestamp: Int, title: String) {
         enqueue(byteCount: 0) { writer in
             writer.writeLine(Asciicast.headerLine(columns: columns, rows: rows, timestamp: timestamp, title: title))

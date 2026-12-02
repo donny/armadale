@@ -4,7 +4,6 @@ import MachO
 
 /// Finds the helper executables Armadale bundles.
 public enum HelperLocator {
-    /// A helper could not be found.
     public struct NotFound: Error, CustomStringConvertible, Sendable {
         public let name: String
         public let searched: [String]

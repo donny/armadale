@@ -676,6 +676,9 @@ as before (`TabBarStyle` in `Tabs/TabBarView.swift`, `TabBarStyleTests`;
 `docs/DESIGN.md` section 8, "Tab bar look", with the measurements, the
 per-appearance tints and what deliberately differs from native).
 Increase Contrast strengthens the hairlines (tested, not seen live).
+Among the review's fixes: the ⌘N badges and the split and zoom hint
+are never brighter than an unselected tab's title, and Increase
+Contrast strengthens every hairline (`TabBarStyleTests`).
 **Checked live** by both agents in light (against a Terminal window with
 its tab bar) and in dark (the test build forced dark with a test-only
 injected library, since deleted, against a scratch native-tab window):
@@ -3377,6 +3380,67 @@ before. No code changed.
   `scripts/state-fixtures/README.md`, the site's front page and the
   changelog page.
 
+## December 2, 2026: a rule for comments in code
+
+On the owner's word ("Yes, add it"), after a count of the Swift
+sources (37,863 lines of code and 8,584 of comments; in the shipping
+code 18,937 and 6,449, a quarter, most of them `///` doc comments): a
+rule in AGENTS.md ("Comments in code") that a comment says why, not
+what, is written in the present tense like DESIGN.md, carries no dates
+or record of who decided what, and is changed with the code it
+describes; and in the process, that the reviewer reads the comments in
+a diff as well as its code. Made by the coordinator, a change to the
+documents only; no separate reviewer read it.
+
+The same day, on the owner's word ("audit the code and make sure it
+adheres to the new rule"), the comments were brought in line with it:
+61 Swift files, comments only (212 lines in, 242 out). Four
+implementers, one per part of the tree (the app in two halves with the
+core package beside the second, the sessions package, the tests), then
+one reviewer over the whole diff, then the fixes from the review.
+
+- **What changed.** Dates and who decided were dropped and the fact
+  kept, with a `DESIGN §N` pointer where it helps; the history of the
+  code ("used to", "no longer", "as before", "since step 10") was
+  rewritten in the present tense; some twenty doc comments that only
+  restated their declaration's name were deleted; three `// MARK:`
+  lines named after a review round ("Review fixes", "Round 3", "After
+  the review") were named after their tests; paragraphs left ragged
+  were reflowed.
+- **Comments found untrue and corrected.** `maximumHiddenAttachedPerHost`
+  said that past sshd's ten sessions control commands on the shared
+  connection are refused and that six was unverified on a host; both
+  had been wrong since "hosts, checked live" (November 14, 2026), where
+  ssh opened a connection of its own and six held, and the first
+  rewrite kept the wrong reason (the reviewer's blocker). In the tests:
+  the shortcut table said to be generated in Settings (it is Help ›
+  Keyboard Shortcuts), the recording test said to check the Pane menu
+  (it checks every menu), a trailing comment in `CleanExitTests` named
+  what opening a window did before step 10c, and a pointer to HANDOFF
+  for the flood test's three bytes, which moved to this file.
+- **Facts kept here that the comments had held alone:** the shifted key
+  equivalents checked in step 4 (Part 2, section 9, "Step 4 notes"),
+  and the tab bar review's rule that badges are never brighter than an
+  unselected title (the tab bar entry of October 30, 2026). Left out as
+  too small: that Armadale Light was the default theme in steps 2–4,
+  and that a pending retry keeping its own time was item 4 of the
+  review of November 14, 2026 (the behaviour itself is recorded).
+- **Allowed by the rule and left:** "no longer" for state at run time
+  ("a theme that no longer exists"), facts about files older builds
+  wrote, version-pinned evidence ("Claude Code 2.1.292"), "checked
+  live" as evidence for why code is so, and the tripwire in
+  `RecordingDifferentialTests` for SwiftTerm's quirk. One step number
+  is left in code, not in a comment: the test name
+  `aStateFileFromBeforeStep10Loads`.
+- **Checked.** With comments stripped (both kinds, nested blocks, with
+  string literals kept whole), every changed file is the same as at
+  HEAD, a script run after the implementers and again after the fixes;
+  the reviewer checked the rewrites that claim something against the
+  code, `git tag --contains` (the fields said to be absent before
+  0.1.0) and the DESIGN and HISTORY passages they point to. The gate
+  passed with 1023 tests, as before, and no warning from Armadale's
+  code. No live check: nothing on screen changed.
+
 ---
 
 # Part 2: the history of each design section
@@ -5469,7 +5533,10 @@ terminal. Since step 5 the table shown in the app, Help › Keyboard
 Shortcuts, is generated from these menu items. Since step 5 the font size
 that ⌘= / ⌘- / ⌘0 change is the stored Appearance setting, so it persists
 across launches. ⌘, opens Settings (step 5). Window › Clear All Attention
-is a step 7 command.
+is a step 7 command. The shifted key equivalents, written as the
+unshifted character with a Shift mask, were checked on macOS 27 in
+step 4: ⇧⌘1 and ⇧⌘2 select tab groups (not tabs, as ⌘1 would), and
+⇧⌘] and ⇧⌘[ change tabs.
 
 **October 30, 2026: Show Tab commands hidden.** Show Tab 1…8, Show Last
 Tab and Show Tab Group 1…9 are hidden commands of the Window menu by the
