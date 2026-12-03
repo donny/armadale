@@ -3441,6 +3441,64 @@ one reviewer over the whole diff, then the fixes from the review.
   passed with 1023 tests, as before, and no warning from Armadale's
   code. No live check: nothing on screen changed.
 
+## December 3, 2026: Armadale 0.1.3, released
+
+On the owner's word ("Let's cut a new release: 0.1.3"), by the
+coordinator: **Armadale 0.1.3 is released: build 33 from 18421ee,
+tagged `v0.1.3`, on GitHub with the notarized DMG, on the changelog
+page as the latest release and in the update feed.** It is the first
+release built on this Mac, and the first update between Developer ID
+signed builds the feed offers: 0.1.2 is offered 0.1.3.
+
+- **The update key.** This Mac did not hold it (`sign_update --account
+  armadale` answered "Signing key not found", as on November 25). The
+  owner exported it on the Mac that holds it, moved the file here and
+  imported it with `generate_keys -f`, and removed the file; the
+  coordinator touched neither the file nor the keychain. Afterwards a
+  scratch file signed with the key verified against `SUPublicEDKey` in
+  `project.yml` (`scripts/ed25519-verify.swift`), so it is the key the
+  installed copies accept.
+- **The build.** `scripts/bump-build.sh --commit`: 0.1.3 (32) to (33),
+  18421ee (31 and 32 were the local builds of November 25).
+  `scripts/check-state-compat.sh`: the tree writes schema 2, 0.1.0 and
+  0.1.1 answer `newerVersion`, 0.1.2 loads it. The gate on 18421ee:
+  1023 tests, no warning from Armadale's code. `scripts/release.sh`
+  from the clean tree: every signature check, the app's and the DMG's
+  notarization accepted with no issues in either notary log, both
+  stapled, Gatekeeper accepting both as "Notarized Developer ID", and
+  the DMG's EdDSA signature (17,261,941 bytes) verifying against the
+  built app's key. No reminder about the schema: it is 2, as at
+  `v0.1.2`.
+- **The tag and the GitHub Release**: `v0.1.3`, annotated, at 18421ee,
+  pushed with `main`; the release "Armadale 0.1.3" with
+  `Armadale-0.1.3.dmg` and `Armadale.dmg` (17,261,941 bytes each), the
+  latest, so the site's Download button gives 0.1.3. The notes say
+  first that 0.1.2 updates itself and 0.1.1 and earlier download it
+  once, and that the layout keeps 0.1.2's format.
+- **The changelog page**: "Next release" became the 0.1.3 section
+  (`v0.1.3`, December 3, 2026, the "Latest release" pill, a note with
+  the links); 0.1.2 gave up the pill and its link to the latest
+  download. There is no "Next release" section until there is new work.
+- **The feed**: `scripts/appcast.sh` downloaded the release asset,
+  checked its length and signature, made the notes from the 0.1.3
+  section (2 items) and put the item at the top of `docs/appcast.xml`.
+  The gate passed with both changes (1023 tests); committed as a4abd98
+  and pushed, and minutes later `https://armadale.dev/appcast.xml`
+  served the 0.1.3 item and the changelog page its section.
+- **The state fixture**: `scripts/state-fixtures/v0.1.3.swift` is
+  0.1.2's generator with its own header (the working tree's generator
+  had not changed since 0.1.2), and `run.sh v0.1.3` wrote
+  `state-0.1.3.json` with the tag's code, schema 2. `StateFixtureTests`
+  lists it, and the content test of 0.1.2 runs over both fixtures,
+  since 0.1.3 saves nothing 0.1.2 does not.
+- **Not checked**: an update itself, from a copy of 0.1.2 to 0.1.3
+  (HANDOFF, the updater); the owner's installed copy is the local
+  0.1.3 (32), which the feed's build 33 will offer to update.
+- **HANDOFF**: "Releasing 0.1.3" left what waits for the owner; the
+  updater's item says the update between Developer ID builds can be
+  checked now, and that the key is on a second Mac; the status list
+  starts again at this release.
+
 ---
 
 # Part 2: the history of each design section

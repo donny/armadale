@@ -17,6 +17,7 @@ struct StateFixtureTests {
         "0.1.0": 1,
         "0.1.1": 1,
         "0.1.2": 2,
+        "0.1.3": 2,
     ]
     /// In version order ("0.1.2" before "0.1.10").
     nonisolated static let versions = writtenSchema.keys.sorted { $0.compare($1, options: .numeric) == .orderedAscending }
@@ -158,10 +159,13 @@ struct StateFixtureTests {
         #expect(model.emptyPaneIDs(in: project.id) == [editor.panes[2].id])
     }
 
-    // MARK: 0.1.2
+    // MARK: 0.1.2 and 0.1.3
 
-    @Test func contentOf012() throws {
-        let state = try StateStore.decode(Self.fixture("0.1.2"))
+    /// 0.1.3 saves what 0.1.2 saves, and its generator is 0.1.2's, so both
+    /// fixtures hold the same content.
+    @Test(arguments: ["0.1.2", "0.1.3"])
+    func contentOf012AndLater(_ version: String) throws {
+        let state = try StateStore.decode(Self.fixture(version))
         try Self.checkCommonContent(state)
         #expect(state.sessions.count == 6)
 

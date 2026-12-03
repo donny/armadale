@@ -8,7 +8,7 @@ is `docs/DESIGN.md`; why and when (the change log, and the history of
 each design section) is `docs/HISTORY.md`; build and run instructions
 are in `README.md`.
 
-## Status (November 26, 2026)
+## Status (December 3, 2026)
 
 Steps 1–10 of the build order (`docs/DESIGN.md` §12) are implemented,
 reviewed and committed on `main`. Armadale 0.1.0 (tag `v0.1.0`, October
@@ -57,6 +57,10 @@ status list below). The same day, after the owner had seen a recording
 in that build, its red marks were cut from four to two, and 0.1.3 (32)
 with that change was built, notarized and installed the same way (the
 status list below); it is not tagged or published either.
+**On December 3, 2026 Armadale 0.1.3 was released, with all of that
+in it: build 33 from 18421ee, tagged `v0.1.3`, on GitHub with the
+notarized DMG, on the changelog page as the latest release and in the
+update feed.** It is the first update the feed offers to 0.1.2.
 The last gate run: 1023 tests, no warning from Armadale's code.
 What each change was, how it was checked and what was found on the way
 is in `docs/HISTORY.md`.
@@ -74,71 +78,28 @@ is in `docs/HISTORY.md`.
 | 9 Ship | cb63ef7 | Developer ID signing, `scripts/release.sh`, notarized stapled DMG |
 | 10 New Session | 507a52a, 9168f0b, 18faf87 | empty panes, the New Session dialog, favorites, the chooser in every new pane (October 24, 2026) |
 
-Since the last release (0.1.2, November 17, 2026). The earlier
+Since the last release (0.1.3, December 3, 2026). The earlier
 changes, back to the build order, are the headings of Part 1 of
 `docs/HISTORY.md`, with their dates and, in the heading or the text
 under it, their commits:
-- November 17, 2026: 0.1.2 build 30 (dc03cc5), tagged `v0.1.2` and
+- December 3, 2026: 0.1.3 build 33 (18421ee), tagged `v0.1.3` and
   released on GitHub, on the changelog page and in the update feed
-  (f1e0fca); its state fixture (`docs/HISTORY.md`, "Armadale 0.1.2,
+  (a4abd98); its state fixture (`docs/HISTORY.md`, "Armadale 0.1.3,
   released"). No app code changed since the build.
-- November 24, 2026: recording a pane, f127458 (Record Pane… / Stop
-  Recording in the pane menu and an asciicast v2 `.cast` file of the
-  pane's output; its marks, as built that day a pulsing red dot and a
-  stop button in the header and a red dot on the tab, were changed on
-  November 25, below; `docs/HISTORY.md`, "recording a pane"). Built,
-  reviewed twice, checked live and fixed after each; the gate passed
-  with 1019 tests then ("From finished changes" below has what was not
-  seen live).
-- November 24, 2026: a tab in the tab bar answers an accessibility
-  press by selecting its tab, and has a Rename action, 72e38d8 (`docs/HISTORY.md`,
-  "the tab bar's tabs answer an accessibility press"). Checked live by
-  accessibility presses on a test build; VoiceOver itself was not used.
-- November 25, 2026: `scripts/release.sh --skip-update-signature`
-  (2d56a7b), for a Mac that does not hold the update signing key, and
-  with it Armadale 0.1.3 (31), built from be12c7e, notarized, stapled and
-  installed; not tagged, not on GitHub, not in the update feed
-  (`docs/HISTORY.md`, "Armadale 0.1.3 (31), built and notarized, not
-  published").
-- November 25, 2026: fewer red marks while recording, be0b10d, by the owner's
-  decision on seeing it: no stop button in the header (Stop Recording
-  in the pane menu), no dot in the tab bar unless the sidebar is hidden,
-  the sidebar's dot pulsing, every dot on one clock (`docs/HISTORY.md`,
-  "fewer red marks while recording"). Checked live on a test build.
-- November 25, 2026: Armadale 0.1.3 (32), built from 1f15dfe with
-  `--skip-update-signature`, notarized, stapled and installed, with the
-  fewer red marks in it; not tagged, not on GitHub, not in the update
-  feed (`docs/HISTORY.md`, "Armadale 0.1.3 (32), built and notarized,
-  not published").
-- November 26, 2026: the documents read through and corrected where
-  they no longer said what is true; no code changed (`docs/HISTORY.md`,
-  "the documents, read through").
-- December 2, 2026: a rule for comments in code in AGENTS.md (why, not
-  what; no dates or decision history; the reviewer reads them), and
-  the comments of 61 Swift files brought in line with it, comments
-  only; five found untrue were corrected (`docs/HISTORY.md`, "a rule
-  for comments in code").
 
 ## Next
 
-Recording a pane (the owner's request of November 24, 2026) is built,
-reviewed, checked live on a test build and committed; it is in the
-installed 0.1.3 (32) and in no release yet. A release of 0.1.3 has to be
-built on the Mac that holds the update key: a build made with
-`--skip-update-signature` is no update. 0.1.2 is released with everything the owner
-gave the go-ahead for up to November 17, 2026 (`docs/HISTORY.md`,
-"Armadale 0.1.2, released"); "From finished changes" below has what
-was not checked live. From now on a change a user would notice adds
-its item to the changelog page in the same commit, under a new "Next
-release" section (AGENTS.md, "The changelog page"). What comes next
-waits for the owner.
+0.1.3 is released with everything on `main` up to December 3, 2026,
+recording a pane and the tab bar's accessibility press among it
+(`docs/HISTORY.md`, "Armadale 0.1.3, released"); "From finished
+changes" below has what was not checked live. A release is built on a
+Mac that holds the update key: a build made with
+`--skip-update-signature` is no update. A change a user would notice
+adds its item to the changelog page in the same commit, under a new
+"Next release" section (AGENTS.md, "The changelog page"). What comes
+next waits for the owner.
 
 Waiting for owner decisions:
-- **Releasing 0.1.3.** Recording a pane and the tab bar's accessibility
-  press are on `main` and under "Next release" on the changelog page.
-  When to release is the owner's; the build has to be made on the Mac
-  that holds the update key, and its build number has to be above 32
-  (the local builds of November 25, 2026 used 31 and 32).
 - **Two things only a person at the keyboard can check in recording a
   pane** ("From finished changes" below): whether a "/" typed by hand
   into the save sheet confirms it, and the dot with Reduce Motion on.
@@ -168,13 +129,12 @@ Waiting for owner decisions:
 - **The Ghostty second renderer** ("Decisions pending" below).
 - **The updater: what is left** (released with 0.1.2;
   `docs/DESIGN.md` section 8, "Updates"). (1) An update between
-  Developer ID signed builds can only be seen with the next release:
-  check the first update after 0.1.2 on a copy of 0.1.2 before telling
-  anyone (the released DMG is such a copy; an installed 0.1.3 built
-  with `--skip-update-signature` is not, and has a higher build number
-  than the feed's 0.1.2). (2) The update
-  key's backup and its import on a second Mac are the owner's (README,
-  "Releasing").
+  Developer ID signed builds can be seen now that the feed offers 0.1.3
+  (33): check it on a copy of 0.1.2 (the released DMG of `v0.1.2`)
+  before telling anyone of 0.1.3. That is a live check: it needs the
+  Mac to be free. (2) The update key was imported on a second Mac on
+  December 3, 2026 by the owner (`docs/HISTORY.md`, "Armadale 0.1.3,
+  released"); its backup is the owner's (README, "Releasing").
 - **An `SMAppService` prototype**, optional ("Decisions pending"
   below): whether a registered background item's `status` follows the
   same switch, which would let Armadale know before a loss instead of
@@ -469,8 +429,8 @@ Shipping (step 9)
   it, 0.1.1 included, take no lock, so an installed 0.1.1 or earlier
   and a newer build are not kept apart; AGENTS.md's isolation rule
   still stands.
-- 0.1.1, the last published release, has neither activation fix
-  (dcdeb50, 704a941); 0.1.2 has both.
+- 0.1.1 and earlier have neither activation fix (dcdeb50, 704a941);
+  0.1.2 and later have both.
 
 From finished changes: not checked live, and found and not fixed
 - Recording a pane (November 24, 2026; `docs/DESIGN.md` sections 5, 7
