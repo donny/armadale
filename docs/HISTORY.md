@@ -3499,6 +3499,59 @@ signed builds the feed offers: 0.1.2 is offered 0.1.3.
   checked now, and that the key is on a second Mac; the status list
   starts again at this release.
 
+## December 3, 2026: the update from 0.1.2 to 0.1.3, checked live
+
+On the owner's word, with the Mac free for an hour, by the coordinator:
+the first update between Developer ID signed builds, from the released
+0.1.2 to the released 0.1.3 through the real feed. Driven by
+accessibility presses and a quit event to the test copy's pid; no
+synthetic keystroke or click, and no screenshot.
+
+- **The copy.** `Armadale-0.1.2.dmg` downloaded from the `v0.1.2`
+  release (17,162,822 bytes; `spctl` "Notarized Developer ID"),
+  mounted read-only and its app copied with `ditto` to
+  `/tmp/armadale-updapp`: 0.1.2 (30), unmodified, so still Developer
+  ID signed and notarized. A copy's `Info.plist` cannot carry
+  `LSEnvironment` without breaking that signature, so the test's
+  environment went with `open -n --env`: `ARMADALE_STATE_DIR`
+  (`/tmp/armadale-upd`), `ARMADALE_DEFAULTS_SUITE` and
+  `ARMADALE_UPDATER_FOR_TEST=1`, which lifts the isolated run's rule
+  that keeps the updater off. The process held the lock in the test
+  directory.
+- **The offer.** With automatic checks on in the owner's settings and
+  the last check days old, Sparkle checked at launch by itself: "A new
+  version of Armadale is available!", "Armadale 0.1.3 is now
+  available—you have 0.1.2." Install Update downloaded the DMG, checked
+  its EdDSA signature before mounting it (`SUVerifyUpdateBeforeExtraction`)
+  and reached "Ready to Install".
+- **The install, at a quit.** Install and Relaunch was not pressed: the
+  relaunch is Sparkle's, through Launch Services, and would start the
+  updated app without the test's environment, on the owner's real state
+  and settings (AGENTS.md, "A test build must keep its environment").
+  The status window's close button did not close it. A quit event to
+  the pid (`NSRunningApplication.terminate`) quit the app at once (no
+  sessions), Sparkle's installer replaced the bundle in place, and
+  nothing was relaunched.
+- **The result.** The copy was 0.1.3 (33): `codesign --verify --deep
+  --strict` passed, Developer ID of `YJ8LXVCB3T` with a secure
+  timestamp, `spctl` "Notarized Developer ID", `stapler validate`
+  worked, and every file had the same hash as the app in
+  `build/release/Armadale.xcarchive`. Launched with the same
+  environment it held the test directory's lock, read the state 0.1.2
+  had saved, and its Check for Updates… answered "You’re up to date!",
+  "Armadale 0.1.3 is currently the newest version available." That
+  alert has a Version History button in the accessibility tree, which
+  the check of November 16 did not find; it was not pressed.
+- **Afterwards.** Quit by pid; no Armadale, helper, ssh or Sparkle
+  process left; the copy, the test directory and the downloaded DMG
+  removed; the suite was never written. The owner's settings domain
+  gained a new `SULastCheckTime` (accepted: Sparkle keeps its settings
+  there, DESIGN section 8), and Sparkle's empty cache folders under the
+  bundle identifier stay, as they do after any check.
+- **Not seen:** Install and Relaunch in a Release build, an update with
+  sessions running between Developer ID builds, and Sparkle's question
+  at the second launch (the owner's settings already hold its answer).
+
 ---
 
 # Part 2: the history of each design section

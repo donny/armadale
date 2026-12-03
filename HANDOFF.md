@@ -86,6 +86,10 @@ under it, their commits:
   released on GitHub, on the changelog page and in the update feed
   (a4abd98); its state fixture (`docs/HISTORY.md`, "Armadale 0.1.3,
   released"). No app code changed since the build.
+- December 3, 2026: the update from 0.1.2 to 0.1.3 checked live on a
+  pristine copy of the released 0.1.2, through the real feed, installed
+  at a quit; the result was the released build, byte for byte
+  (`docs/HISTORY.md`, "the update from 0.1.2 to 0.1.3, checked live").
 
 ## Next
 
@@ -127,14 +131,9 @@ Waiting for owner decisions:
 - **A fork of the persistence helper** ("The persistence helper's
   workarounds").
 - **The Ghostty second renderer** ("Decisions pending" below).
-- **The updater: what is left** (released with 0.1.2;
-  `docs/DESIGN.md` section 8, "Updates"). (1) An update between
-  Developer ID signed builds can be seen now that the feed offers 0.1.3
-  (33): check it on a copy of 0.1.2 (the released DMG of `v0.1.2`)
-  before telling anyone of 0.1.3. That is a live check: it needs the
-  Mac to be free. (2) The update key was imported on a second Mac on
-  December 3, 2026 by the owner (`docs/HISTORY.md`, "Armadale 0.1.3,
-  released"); its backup is the owner's (README, "Releasing").
+- **The update key's backup** is the owner's (README, "Releasing");
+  the key was imported on a second Mac on December 3, 2026 by the
+  owner (`docs/HISTORY.md`, "Armadale 0.1.3, released").
 - **An `SMAppService` prototype**, optional ("Decisions pending"
   below): whether a registered background item's `status` follows the
   same switch, which would let Armadale know before a loss instead of
@@ -461,18 +460,19 @@ From finished changes: not checked live, and found and not fixed
   and the install at the next quit, menu bar mode's Update Available…,
   and an update with Armadale switched off under Background App
   Activity. Not checked live:
-  - In a Release build: the owner opened the released 0.1.2 (30) on
-    November 17, 2026 and Check for Updates… answered that it was up
-    to date, with the feed still empty (`docs/HISTORY.md`, "Armadale
-    0.1.2, released"). Not seen in a Release build: a check against
-    the feed with its item (0.1.2 should again be up to date),
-    Sparkle's question at the second launch, and an update between
-    Developer ID signed builds.
+  - In a Release build: an update between Developer ID signed builds,
+    0.1.2 (30) to 0.1.3 (33) from the real feed, was checked live on
+    December 3, 2026, installed at a quit (`docs/HISTORY.md`, "the
+    update from 0.1.2 to 0.1.3, checked live"). Not seen in a Release
+    build: Install and Relaunch itself (a relaunch through Sparkle
+    would not carry a test's environment), an update with sessions
+    running, and Sparkle's question at the second launch.
   - The "N sessions will end" alert (the plain PTY fallback, a host
     without the persistence helper); the answers Open System Settings
     and Skip This Version; the daily check by its own timer (the test
-    moved `SULastCheckTime`); Version History (no such control was in
-    the accessibility tree); and what only a picture shows (no Screen
+    moved `SULastCheckTime`); Version History (seen in the
+    accessibility tree of the "up to date" alert of 0.1.3 on December
+    3, 2026; not pressed); and what only a picture shows (no Screen
     Recording): how the windows look, the General tab at 620 × 640 pt.
   - With Armadale switched off under Background App Activity: one run
     only (DESIGN section 13); a slower install and an installer left
