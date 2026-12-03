@@ -12,6 +12,23 @@
     <language>en</language>
     <!-- Items, newest first. -->
     <item>
+      <title>Armadale 0.1.3</title>
+      <pubDate>Thu, 03 Dec 2026 22:25:30 +0000</pubDate>
+      <sparkle:version>33</sparkle:version>
+      <sparkle:shortVersionString>0.1.3</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[
+<p><strong>November 25, 2026</strong></p>
+<h3>Record a pane</h3>
+<p>Record Pane… in a pane’s menu saves what the pane shows, never what you type, to a <code>.cast</code> file that <code>asciinema play</code> can play back. A red dot pulses in the pane’s header and beside its tab in the sidebar while it records, and Stop Recording in the same menu ends it.</p>
+<p><strong>November 24, 2026</strong></p>
+<h3>Assistive tools can choose a tab in the tab bar</h3>
+<p>A tab there now selects on an accessibility press, the one VoiceOver sends, and has a Rename action. Before, the press did nothing.</p>
+      ]]></description>
+      <sparkle:fullReleaseNotesLink>https://armadale.dev/changelog.html</sparkle:fullReleaseNotesLink>
+      <enclosure url="https://github.com/donny/armadale/releases/download/v0.1.3/Armadale-0.1.3.dmg" length="17261941" type="application/octet-stream" sparkle:edSignature="ZcrZUu2kRYyNFE/HcF1lqgwPlJmPWPTy//RnsIBNBkHWQwnD+f60cGg0WEUM0BjuDcm1925w88XmaRTQ0eHZDQ=="/>
+    </item>
+    <item>
       <title>Armadale 0.1.2</title>
       <pubDate>Tue, 17 Nov 2026 16:55:20 +0000</pubDate>
       <sparkle:version>30</sparkle:version>
