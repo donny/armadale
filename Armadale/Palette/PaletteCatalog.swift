@@ -171,6 +171,7 @@ struct PaletteCatalog {
         case #selector(WorkspaceWindowController.respawnAllEnded(_:)): "arrow.clockwise"
         case #selector(WorkspaceWindowController.deleteWorkspace(_:)): "trash"
         case #selector(AppDelegate.showSettings(_:)): "gearshape"
+        case #selector(WorkspaceWindowController.showActivity(_:)): "bell"
         case #selector(AppDelegate.showNextPaneNeedingAttention(_:)): "bell"
         case #selector(AppDelegate.clearAllAttention(_:)): "bell.slash"
         case #selector(NSSplitViewController.toggleSidebar(_:)): "sidebar.leading"

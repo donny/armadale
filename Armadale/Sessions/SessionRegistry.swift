@@ -499,6 +499,16 @@ final class SessionRegistry {
     /// until they report again.
     var reportedDirectories: Set<SessionID> = []
 
+    /// What programs say about their progress (SessionRegistry+Progress).
+    /// The percentages are apart from the states, so a status glyph, which
+    /// shows only the state, is not redrawn at every per cent.
+    var progressStates: [SessionID: TerminalProgress.State] = [:]
+    var progressPercents: [SessionID: Int] = [:]
+    @ObservationIgnored var progressDeadlines: [SessionID: ContinuousClock.Instant] = [:]
+    @ObservationIgnored var progressTask: Task<Void, Never>?
+    /// Replaced in tests.
+    @ObservationIgnored var progressNow: () -> ContinuousClock.Instant = { .now }
+
     /// A renderer change applies to new surfaces at once and to existing
     /// ones at their next attach (DESIGN §5): live terminals are never
     /// rebuilt. A pane view is told (it tracks its renderer); a controller

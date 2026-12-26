@@ -28,6 +28,7 @@ struct StatusGlyph: View {
     private static func symbol(_ status: SessionStatus) -> String {
         switch status {
         case .running: "circle.fill"
+        case .working: "circle.inset.filled"
         case .pending: "circle.dotted"
         case .ended: "circle"
         case .disconnected: "exclamationmark.triangle.fill"
@@ -39,7 +40,7 @@ struct StatusGlyph: View {
     private static func size(_ status: SessionStatus) -> CGFloat {
         switch status {
         case .running, .pending, .ended: 7
-        case .attention: 8
+        case .attention, .working: 8
         case .disconnected, .unavailable: 9
         }
     }
@@ -47,6 +48,7 @@ struct StatusGlyph: View {
     private static func color(_ status: SessionStatus) -> Color {
         switch status {
         case .running: .green
+        case .working: .blue
         case .pending, .ended: .secondary
         case .disconnected: .orange
         case .unavailable: .yellow
@@ -57,6 +59,7 @@ struct StatusGlyph: View {
     private static func help(_ status: SessionStatus) -> String {
         switch status {
         case .running: "Running"
+        case .working: "Working"
         case .pending: "Starting"
         case .ended: "Ended"
         case .disconnected: "Disconnected"

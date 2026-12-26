@@ -33,6 +33,8 @@ public protocol SessionControllerDelegate: AnyObject {
     func sessionController(_ controller: SessionController, didChangeDirectory path: String)
     func sessionControllerDidRingBell(_ controller: SessionController)
     func sessionController(_ controller: SessionController, didReceiveNotification title: String, body: String)
+    /// The program reported its progress (OSC 9;4).
+    func sessionController(_ controller: SessionController, didReportProgress report: TerminalProgress.Report)
     /// The user activated a link; `link` is untrusted program output.
     func sessionController(_ controller: SessionController, didActivateLink link: String)
     func sessionController(_ controller: SessionController, didRequestClipboard op: ClipboardOp)
@@ -63,6 +65,7 @@ extension SessionControllerDelegate {
     public func sessionController(_ controller: SessionController, didChangeDirectory path: String) {}
     public func sessionControllerDidRingBell(_ controller: SessionController) {}
     public func sessionController(_ controller: SessionController, didReceiveNotification title: String, body: String) {}
+    public func sessionController(_ controller: SessionController, didReportProgress report: TerminalProgress.Report) {}
     public func sessionController(_ controller: SessionController, didActivateLink link: String) {}
     public func sessionController(_ controller: SessionController, didRequestClipboard op: ClipboardOp) {}
     public func sessionController(_ controller: SessionController, didReplace old: SessionID, with new: Session) {}
@@ -1039,6 +1042,10 @@ extension SessionController: TerminalSurfaceDelegate {
 
     public func surface(_ surface: any TerminalSurface, didReceiveNotification title: String, body: String) {
         delegate?.sessionController(self, didReceiveNotification: title, body: body)
+    }
+
+    public func surface(_ surface: any TerminalSurface, didReportProgress report: TerminalProgress.Report) {
+        delegate?.sessionController(self, didReportProgress: report)
     }
 
     public func surface(_ surface: any TerminalSurface, didActivateLink link: String) {

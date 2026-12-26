@@ -78,6 +78,7 @@ Each tab row carries a status glyph:
 | State | Meaning |
 |---|---|
 | ● running | at least one pane's process is alive |
+| ◉ working | at least one pane's program reports that it is working (section 10, "Progress") |
 | ◐ attention | a pane rang the bell or emitted a notification while unfocused (precedence below) |
 | ○ ended | all panes have exited |
 | ⚠ disconnected | Armadale lost its connection (a host that cannot be reached, or a client that cannot reattach); the session may still be alive |
@@ -101,16 +102,17 @@ counting as running and anything else as starting. That answer is not
 refreshed until the session is attached, so such a session that ends
 meanwhile still shows running (and counts for the quit question) until its
 pane is first shown. ◐ attention is SF Symbol `circle.lefthalf.filled`,
-purple (section 10). A tab shows the most important state of its panes.
+purple (section 10); ◉ working is `circle.inset.filled`, blue. A tab shows the most important state of its panes.
 The precedence, most important first (`SessionStatus.precedence`,
 unit-tested), is:
 
 1. ⚠ disconnected
 2. ⚠ unavailable
 3. ◐ attention
-4. ● running
-5. starting
-6. ○ ended (only when every pane has ended)
+4. ◉ working
+5. ● running
+6. starting
+7. ○ ended (only when every pane has ended)
 
 A session needing attention shows ◐ whatever its state, except disconnected
 or unavailable, which matter more (it may be gone); an ended one still
@@ -1374,6 +1376,7 @@ without touching sessions or layout.
     func surfaceDidRingBell(_ s: TerminalSurface)
     func surface(_ s: TerminalSurface, didRequestClipboard op: ClipboardOp)
     func surface(_ s: TerminalSurface, didReceiveNotification title: String, body: String) // OSC 9/777
+    func surface(_ s: TerminalSurface, didReportProgress report: TerminalProgress.Report) // OSC 9;4
     func surface(_ s: TerminalSurface, didActivateLink link: String)  // OSC 8 or detected URL
 }
 ```
@@ -2094,7 +2097,8 @@ WorkspaceWindowController (NSWindowController, one per open workspace;
 - Window uses `titlebarAppearsTransparent`, `toolbarStyle = .unified`, and
   `title` / `subtitle` set to "Workspace name" / "Tab group name", which
   produces a two-line title bar header. The toolbar holds the sidebar
-  toggle.
+  toggle and, at its trailing end, Search (the command palette) and
+  Activity, whose badge is the number of sessions needing attention.
 - `SplitTreeView` diffs the new `PaneLayout` against the current view tree
   and reparents existing `PaneView`s rather than rebuilding, preserving
   terminal views and first responder. The diff is `SplitTreeReconciler`
@@ -2391,8 +2395,9 @@ WorkspaceWindowController (NSWindowController, one per open workspace;
   session's attention clears (looked at, Clear All, closed), its delivered
   notification is removed. A sheet (a close or delete confirmation) takes
   key status from its window; the key workspace is resolved through
-  `sheetParent` (`AppDelegate.sheetOwner(of:)`), so the focused pane under
-  a sheet is still looked at.
+  `sheetParent`, and that of the command palette and the Activity popover
+  through their parent window (`AppDelegate.sheetOwner(of:)`), so the
+  focused pane under them is still looked at.
 - **Pane context menu.** Each pane has a context menu, an AppKit `NSMenu`
   built by one pure builder, `PaneMenu.make(_:actions:)`
   (`Panes/PaneMenu.swift`, tested): `PaneMenu.Inputs` holds what the items
@@ -2981,6 +2986,32 @@ Settings tabs. Everything in it can be reached some other way too.
   else in a new tab. A favorite that cannot start is not listed.
 - The recent choices are identifiers in the preferences
   (`paletteRecents`).
+
+### Activity
+
+View › Activity (⌥⌘A), or the bell in the toolbar, lists every session of
+every workspace by what it needs (`ActivityList`, `ActivityView`), in a
+popover under the bell (`ActivityPopover`).
+
+- **Groups**, in this order, empty ones left out: Needs Attention; Failed
+  or Disconnected (disconnected, unavailable, a known exit status other
+  than 0, or an error the program reports as its progress); Working (it
+  reports progress, section 10); Running (no more is known, or it is
+  starting); Ended (cleanly, or nobody knows how).
+- **A row** has the session's glyph (a red cross for a failure), its
+  title, what it said (its notification's text, "Rang the bell", the exit
+  status, the percentage with a bar), and its workspace and tab group; one
+  needing attention also how long ago it asked. The longest waiting is
+  first; the other groups are in sidebar order. The list follows changes
+  while it is open.
+- **Choosing a row** closes the popover and brings the session's pane
+  forward, as Next Pane Needing Attention does. ↑/↓ select, going round;
+  Return runs the selected row, or the first one when none is, so
+  ⌥⌘A Return goes to whatever has waited longest. Escape closes.
+- **Clear All** beside Needs Attention is Window › Clear All Attention.
+- The popover is a child window of the workspace window, whose focused
+  pane therefore still counts as looked at. It does not open while the
+  window has a sheet.
 
 ### New sessions: the chooser, the dialog and favorites
 
@@ -4122,6 +4153,7 @@ bindings are marked ✱.
 | ⌃⌘S ✱ | Toggle sidebar |
 | ⌃⌘A ✱ | Next pane needing attention |
 | ⇧⌘P ✱ | Command palette |
+| ⌥⌘A ✱ | Activity |
 | ⌘, | Settings |
 
 Rebinding is out of scope for v1; the table is shown read‑only under
@@ -4184,9 +4216,20 @@ only add:
 - The sidebar's "running / ended / attention" glyphs make a dozen agents
   scannable at a glance.
 
-Richer status (idle vs. working vs. waiting for approval) would need
+Whether an agent is idle or waiting for approval would need
 agent‑specific hooks and is explicitly left out of v1; the profile model has
-room for it.
+room for it. That it is working is known only when it says so:
+
+### Progress
+
+A program reports its progress with ConEmu's OSC 9;4
+(`9;4;state;percent`; `TerminalProgress` in `TerminalSurface`). It is the
+only sign from which Armadale calls a session *working*; a program that
+reports nothing is running, never guessed to be busy from its output.
+States 1 and 3 are working (3 without a percentage), 4 is paused, 2 an
+error, 0 the end. A report counts for 15 s unless another follows, as in
+SwiftTerm's own bar at the top of the terminal, and ends when the session
+is no longer attached (`SessionRegistry+Progress`). It is in memory only.
 
 ### Attention and notifications
 
@@ -4419,6 +4462,8 @@ armadale/
 │   │                                the window's sidebar is showing), InlineRename,
 │   │                                ContentViewController (+ PaneContainerView),
 │   │                                FullScreenSerializer, WindowGeometry (saved frames and screens)
+│   ├── Activity/                    ActivityList (groups, rows and their words), ActivityView,
+│   │                                ActivityPopover
 │   ├── Palette/                     PaletteItem, PaletteCatalog (what the command palette lists),
 │   │                                PaletteModel (query, rows, selection), PaletteView, PalettePanel;
 │   │                                opened by AppDelegate+Palette

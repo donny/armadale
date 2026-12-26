@@ -11,6 +11,7 @@ import TerminalSurface
 extension SessionRegistry: SessionControllerDelegate {
     func sessionController(_ controller: SessionController, didChangeState state: SessionState) {
         let id = controller.session.id
+        if !state.isAttached { clearProgress(of: id) }
         if state.isAttached {
             waitingForUser.remove(id)
             reconnectedWhenShown.remove(id)
@@ -71,6 +72,7 @@ extension SessionRegistry: SessionControllerDelegate {
         startRequested.remove(old)
         launchQueue.remove(old)
         reportedDirectories.remove(old)
+        clearProgress(of: old)
         model.replaceSession(old, with: new)
         onSessionRetired?(old)
     }
@@ -103,6 +105,10 @@ extension SessionRegistry: SessionControllerDelegate {
 
     func sessionController(_ controller: SessionController, didReceiveNotification title: String, body: String) {
         attention?.signal(.notification(title: title, body: body), from: controller.session.id)
+    }
+
+    func sessionController(_ controller: SessionController, didReportProgress report: TerminalProgress.Report) {
+        reportProgress(report, from: controller.session.id)
     }
 
     func sessionController(_ controller: SessionController, didActivateLink link: String) {

@@ -87,6 +87,11 @@ enum MainMenu {
         let view = submenu("View", in: main)
         view.addItem(withTitle: "Command Palette…", action: #selector(AppDelegate.showCommandPalette(_:)),
                      keyEquivalent: "p").keyEquivalentModifierMask = [.command, .shift]
+        // Not ⌘., which is macOS's Cancel in every alert and sheet, nor
+        // ⇧⌘A, which Terminal's service "Search man Page Index in Terminal"
+        // takes first in the Services menu of every app.
+        view.addItem(withTitle: "Activity", action: #selector(WorkspaceWindowController.showActivity(_:)),
+                     keyEquivalent: "a").keyEquivalentModifierMask = [.command, .option]
         view.addItem(.separator())
         view.addItem(withTitle: "Toggle Sidebar",
                      action: #selector(NSSplitViewController.toggleSidebar(_:)), keyEquivalent: "s")

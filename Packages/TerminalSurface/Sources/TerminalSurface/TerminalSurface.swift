@@ -90,11 +90,17 @@ public protocol TerminalSurfaceDelegate: AnyObject {
     func surface(_ surface: any TerminalSurface, didRequestClipboard op: ClipboardOp)
     /// The program posted a desktop notification (OSC 9 / OSC 777).
     func surface(_ surface: any TerminalSurface, didReceiveNotification title: String, body: String)
+    /// The program reported its progress (OSC 9;4).
+    func surface(_ surface: any TerminalSurface, didReportProgress report: TerminalProgress.Report)
     /// The user activated a link (an OSC 8 hyperlink or a detected URL).
     /// `link` is untrusted text from the program, usually but not always a
     /// URL; the host decides whether and how to open it. Surfaces never open
     /// links themselves.
     func surface(_ surface: any TerminalSurface, didActivateLink link: String)
+}
+
+extension TerminalSurfaceDelegate {
+    public func surface(_ surface: any TerminalSurface, didReportProgress report: TerminalProgress.Report) {}
 }
 
 /// A terminal's size in cells, plus the size of one cell in points.
