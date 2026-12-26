@@ -100,9 +100,9 @@ under it, their commits:
   December 26: something to start on the first screen, and a missing
   program named. Separate reviewers read all of it but the
   fixes to the last review. **Not checked live:**
-  progress from a real Claude Code or Codex, VoiceOver, and the colours of
-  the real sidebar and glass (pictures were drawings of the app's own
-  views).
+  progress from a real Claude Code or Codex, VoiceOver, and the light look of
+  the palette's and Activity's glass (with light forced on a dark Mac both
+  come out a flat grey; `docs/HISTORY.md`, "the real windows, looked at").
 
 ## Next
 

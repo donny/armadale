@@ -2794,7 +2794,8 @@ WorkspaceWindowController (NSWindowController, one per open workspace;
   opened by ⌘,) is a split view of 940 × 640 pt: a sidebar of 200 pt with
   a search field over the four tabs (`SettingsSidebar`), and the selected
   tab, a SwiftUI view (`SettingsNavigation` holds what is shown). The
-  window's title is "Settings" on every tab. **Search** (⌘F, or typing when
+  window's title is "Settings" on every tab, with no line under it: the
+  automatic one would stop at the lists of Profiles and Hosts. **Search** (⌘F, or typing when
   the window opens) lists the settings that match (`SettingsEntry.all`, a
   table by hand: a new setting gets its entry there); choosing one, or
   Return for the first, shows its tab scrolled to its section
