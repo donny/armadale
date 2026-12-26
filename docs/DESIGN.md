@@ -2795,7 +2795,10 @@ WorkspaceWindowController (NSWindowController, one per open workspace;
   the window opens) lists the settings that match (`SettingsEntry.all`, a
   table by hand: a new setting gets its entry there); choosing one, or
   Return for the first, shows its tab scrolled to its section
-  (`SettingsAnchor`). Escape clears it. The window remembers its position
+  (`SettingsAnchor`). Escape clears it. The tabs are in an
+  `NSTabViewController` without tabs of its own, which keeps each one's
+  view: a selection, or a Test Connection under way, survives going to
+  another tab. The window remembers its position
   and last tab in preferences (not with `setFrameAutosaveName`, which
   would write to the standard defaults even when a test suite is in use).
   - **Preferences** (`Settings/Preferences.swift`) is a typed,
@@ -2978,10 +2981,10 @@ Settings tabs. Everything in it can be reached some other way too.
 - **The panel** (`PalettePanel`) is a clear, borderless child panel of
   the window it was opened over, holding a glass card (`PaletteView`):
   a search field over a list. It takes the keyboard and closes when it
-  loses it (a click elsewhere, another app), on Escape and on a second
-  ⇧⌘P; the window under it then has the keyboard as before. While it is
+  loses it (a click elsewhere, another app), on Escape, on ⌘W and on a
+  second ⇧⌘P; the window under it then has the keyboard as before. While it is
   open the pane under it still counts as looked at (section 10). It does
-  not open while a sheet is up.
+  not open while a sheet or an alert is up, and closes the Activity list.
 - **Keys**, taken before the field sees them: ↑/↓ and ⌃P/⌃N move the
   selection, going round at the ends; Page Up/Down move by eight; Return
   runs the row. An input method that is composing keeps its keys. A
@@ -2995,7 +2998,8 @@ Settings tabs. Everything in it can be reached some other way too.
   (the place, the menu, the profile, the host, the directory, and a few
   other names people know a command by). Runs of letters and starts of
   words score higher, a title counts more than a detail, and hits far
-  below the best one are dropped. Matched letters are bold.
+  below the best one are dropped. Matched letters are bold. Only the
+  first 200 characters of a text are searched.
 - **The commands** (`PaletteCatalog`) are Armadale's own items of the
   menu bar that are enabled for the window in front, with their
   shortcuts, so palette and menus cannot disagree. Left out: Edit's text
@@ -3003,7 +3007,9 @@ Settings tabs. Everything in it can be reached some other way too.
   A session is listed once; its tab only when it has a title of its own,
   several panes or no session.
 - **Start a Favorite** starts it in the focused pane when that is empty,
-  else in a new tab. A favorite that cannot start is not listed.
+  else in a new tab. With no workspace window in front it starts in the
+  first workspace that has a window (else the first there is), which
+  comes to the front. A favorite that cannot start is not listed.
 - The recent choices are identifiers in the preferences
   (`paletteRecents`).
 
@@ -3019,16 +3025,19 @@ popover under the bell (`ActivityPopover`).
   reports progress, section 10); Running (no more is known, or it is
   starting); Ended (cleanly, or nobody knows how).
 - **A row** has the session's glyph (a red cross for a failure), its
-  title, what it said (its notification's text, "Rang the bell", the exit
-  status, the percentage with a bar), and its workspace and tab group; one
-  needing attention also how long ago it asked. The longest waiting is
-  first; the other groups are in sidebar order. The list follows changes
+  title, what it said (its notification's text on one line, at most 300
+  characters, which a later bell does not replace; "Rang the bell", the
+  exit status, the percentage with a bar), and its workspace and tab
+  group; one needing attention also how long ago it first asked. The
+  longest waiting is first; the other groups are in sidebar order. The list follows changes
   while it is open.
 - **Choosing a row** closes the popover and brings the session's pane
   forward, as Next Pane Needing Attention does. ↑/↓ select, going round;
   Return runs the selected row, or the first one when none is, so
-  ⌥⌘A Return goes to whatever has waited longest. Escape closes.
-- **Clear All** beside Needs Attention is Window › Clear All Attention.
+  ⌥⌘A Return goes to whatever has waited longest: a pointer at rest over
+  a row selects nothing. Escape and ⌘W close.
+- **Clear All**, in the first heading while anything needs attention, is
+  Window › Clear All Attention.
 - The popover is a child window of the workspace window, whose focused
   pane therefore still counts as looked at. It does not open while the
   window has a sheet.

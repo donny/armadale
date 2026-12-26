@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The status glyph of a tab (tab bar and sidebar): running, pending,
-/// ended, disconnected, unavailable, or ◐ attention. A tab with no session
+/// The status glyph of a tab (tab bar and sidebar): running, working,
+/// pending, ended, disconnected, unavailable, or ◐ attention. A tab with no session
 /// (only empty panes, showing the New Session chooser) has none: `nil`
 /// keeps the glyph's place empty.
 struct StatusGlyph: View {

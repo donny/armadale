@@ -50,20 +50,27 @@ final class PalettePanel: NSPanel {
         makeKeyAndOrderFront(nil)
     }
 
-    override func close() {
+    override func close() { close(returningKey: true) }
+
+    /// ⌘W closes the palette, not the pane behind it.
+    @objc func closePane(_ sender: Any?) { close() }
+
+    /// `returningKey`: gives the keyboard back to the window underneath,
+    /// except when the palette closes because another window took it.
+    private func close(returningKey: Bool) {
         guard let onClose else { return }
         self.onClose = nil
         let parent = parent
         parent?.removeChildWindow(self)
         orderOut(nil)
         super.close()
-        parent?.makeKey()
+        if returningKey { parent?.makeKey() }
         onClose()
     }
 
     override func resignKey() {
         super.resignKey()
-        close()
+        close(returningKey: false)
     }
 
     override func cancelOperation(_ sender: Any?) {

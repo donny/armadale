@@ -383,6 +383,23 @@ private struct TabGroupRow<Menu: View>: View {
     }
 }
 
+/// A tab row's second line, if it has one. A view of its own, so that a
+/// changing percentage redraws it and not the row.
+private struct TabNote: View {
+    let sessions: [SessionID]
+    let registry: SessionRegistry
+
+    var body: some View {
+        if let note = ActivityList.tabNote(of: sessions, registry: registry) {
+            Text(note.text)
+                .font(.caption)
+                .foregroundStyle(note.status == .attention ? StatusGlyph.attentionColor : Color.secondary)
+                .lineLimit(note.status == .attention ? 2 : 1)
+                .truncationMode(.tail)
+        }
+    }
+}
+
 private struct TabRow: View {
     let model: AppModel
     let registry: SessionRegistry
@@ -408,14 +425,7 @@ private struct TabRow: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(model.displayTitle(for: tab))
                             .font(font)
-                        if let note = ActivityList.tabNote(of: sessions, registry: registry) {
-                            Text(note.text)
-                                .font(.caption)
-                                .foregroundStyle(
-                                    note.status == .attention ? StatusGlyph.attentionColor : Color.secondary)
-                                .lineLimit(note.status == .attention ? 2 : 1)
-                                .truncationMode(.tail)
-                        }
+                        TabNote(sessions: sessions, registry: registry)
                     }
                 }
             } icon: {

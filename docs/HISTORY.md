@@ -3587,10 +3587,12 @@ designs. Built on the branch `claude/project-thread-1wb5d0`.
 - **Choices.** Working rests on OSC 9;4 alone. Guessing from output
   would call a chatty server busy and a thinking agent idle.
 - **The shortcut.** ⌘. was proposed; it is macOS's Cancel in every alert
-  and sheet. ⇧⌘A was built first and did nothing in the running app:
-  Terminal's service "Search man Page Index in Terminal" has it by
-  default, and the Services menu is asked before View. So ⌥⌘A, beside
-  ⌃⌘A for the next pane needing attention.
+  and sheet. ⇧⌘A is the default key of Terminal's service "Search man Page
+  Index in Terminal", which every app offers for selected text, and a
+  terminal often has some. So ⌥⌘A, beside ⌃⌘A for the next pane needing
+  attention. (⇧⌘A was also seen to do nothing in a test build, but the key
+  events of that test were made wrongly, so that shows nothing. Whether
+  the service really wins over a menu item was not tested.)
 - **Checked.** 10 new tests. Live on a test build with demo programs
   that report progress and ask for approval: the badge, the groups, the
   notification's text, the percentages, ⌥⌘A, ↓ and Return to a pane in
@@ -3653,6 +3655,31 @@ Both were under "Found and not fixed" in HANDOFF, and are gone from it.
   open panes.
 - **Not checked:** the filter field with many imported themes, VoiceOver,
   and the sidebar's real colours (as in the visual pass above).
+- **SSH.** The six integration tests passed against the Lima VM on this
+  branch, since the session layer's delegate gained progress reports.
+
+## December 25, 2026: the review of the palette, Activity, looks and Settings
+
+A separate reviewer read the whole branch (no blocker, 6 medium and 13
+low findings); all were fixed in one change by the session that built it.
+What mattered:
+
+- ⌘W with the palette or the Activity list open closed the pane behind.
+  (The first fix, on the list's hosting view, did nothing live: such a
+  view disables menu items it does not know. Its view controller has it.)
+- A pointer at rest under the opening Activity list could choose what
+  Return went to, as had been found live in the palette.
+- A repeated bell reset how long a session had waited and replaced what
+  it had asked. The first date and the text now stay.
+- The new Settings lost a tab's selection, and a Test Connection under
+  way, on going to another tab.
+- A favorite started from the palette with Settings in front went to a
+  workspace chosen at random, without showing it.
+- Text from programs is cut before it is searched or shown: an over-long
+  title made each keystroke in the palette slow (measured, 4,000
+  characters: 18 ms optimized, 807 ms not).
+- 10 more tests, one of which follows OSC 9;4 from a program's output to
+  the glyph.
 
 ---
 

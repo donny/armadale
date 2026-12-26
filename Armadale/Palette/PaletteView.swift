@@ -102,12 +102,14 @@ struct PaletteView: View {
 private struct PaletteRowView: View {
     let row: PaletteModel.Row
     let isSelected: Bool
+    /// Readable on every accent colour, yellow included.
+    private static let selectedText = Color(nsColor: .alternateSelectedControlTextColor)
 
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: row.item.symbol)
                 .font(.system(size: 14))
-                .foregroundStyle(isSelected ? .white : .secondary)
+                .foregroundStyle(isSelected ? AnyShapeStyle(Self.selectedText) : AnyShapeStyle(.secondary))
                 .frame(width: 22)
                 .accessibilityHidden(true)
             Text(title)
@@ -116,7 +118,7 @@ private struct PaletteRowView: View {
             if !row.item.detail.isEmpty {
                 Text(row.item.detail)
                     .font(.system(size: 12))
-                    .foregroundStyle(isSelected ? AnyShapeStyle(.white.opacity(0.8)) : AnyShapeStyle(.secondary))
+                    .foregroundStyle(isSelected ? AnyShapeStyle(Self.selectedText.opacity(0.8)) : AnyShapeStyle(.secondary))
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
@@ -129,11 +131,11 @@ private struct PaletteRowView: View {
             if !row.item.shortcut.isEmpty {
                 Text(row.item.shortcut)
                     .font(.system(size: 12).monospacedDigit())
-                    .foregroundStyle(isSelected ? AnyShapeStyle(.white.opacity(0.85)) : AnyShapeStyle(.secondary))
+                    .foregroundStyle(isSelected ? AnyShapeStyle(Self.selectedText.opacity(0.85)) : AnyShapeStyle(.secondary))
             }
         }
         .font(.system(size: 14))
-        .foregroundStyle(isSelected ? .white : .primary)
+        .foregroundStyle(isSelected ? AnyShapeStyle(Self.selectedText) : AnyShapeStyle(.primary))
         .padding(.horizontal, 12)
         .frame(height: 34)
         .background(isSelected ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 10))

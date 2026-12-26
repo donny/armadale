@@ -116,8 +116,8 @@ enum ActivityList {
     ) -> String {
         switch status {
         case .attention: return attention ?? ""
-        case .disconnected: return "Disconnected; it may still be running"
-        case .unavailable: return "Can’t be reached right now"
+        case .disconnected: return attention ?? "Disconnected; it may still be running"
+        case .unavailable: return attention ?? "Can’t be reached right now"
         case .pending: return "Starting"
         case .ended:
             switch exit {

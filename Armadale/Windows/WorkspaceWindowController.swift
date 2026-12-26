@@ -567,8 +567,12 @@ final class WorkspaceWindowController: NSWindowController, NSWindowDelegate, NST
     /// every session, or closes it.
     @objc func showActivity(_ sender: Any?) {
         if activityPopover.isShown { return activityPopover.close() }
-        guard let window, window.attachedSheet == nil else { return }
+        guard let window, window.attachedSheet == nil, NSApp.modalWindow == nil else { return }
         activityPopover.show(under: activityItem, in: window)
+    }
+
+    func closeActivity() {
+        if activityPopover.isShown { activityPopover.close() }
     }
 
     /// Workspace › Respawn All Ended (⌥⌘R): every ended pane in this

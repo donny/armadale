@@ -480,6 +480,27 @@ struct SheetOwnerTests {
         try #require(sheet.sheetParent != nil, "AppKit attached the sheet")
         #expect(AppDelegate.sheetOwner(of: sheet) === window)
     }
+
+    /// The command palette and the Activity popover are child windows.
+    @Test func aChildWindowResolvesToTheWindowItWasOpenedOver() {
+        _ = NSApplication.shared
+        func window() -> NSWindow {
+            let window = NSWindow(
+                contentRect: NSRect(x: 0, y: 0, width: 100, height: 50), styleMask: [.titled], backing: .buffered, defer: true)
+            window.isReleasedWhenClosed = false
+            return window
+        }
+        let (parent, child, grandchild) = (window(), window(), window())
+        parent.addChildWindow(child, ordered: .above)
+        child.addChildWindow(grandchild, ordered: .above)
+        defer {
+            child.removeChildWindow(grandchild)
+            parent.removeChildWindow(child)
+            for window in [parent, child, grandchild] { window.close() }
+        }
+        #expect(AppDelegate.sheetOwner(of: child) === parent)
+        #expect(AppDelegate.sheetOwner(of: grandchild) === parent)
+    }
 }
 
 @Suite("Notification preferences")

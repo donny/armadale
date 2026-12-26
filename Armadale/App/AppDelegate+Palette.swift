@@ -6,9 +6,12 @@ extension AppDelegate {
     /// ⇧⌘P: opens the palette over the window in front, or closes it.
     @objc func showCommandPalette(_ sender: Any?) {
         if let palettePanel { return palettePanel.close() }
-        let window = NSApp.keyWindow ?? NSApp.mainWindow
+        let window = (NSApp.keyWindow ?? NSApp.mainWindow).map(Self.sheetOwner)
+        // An alert is waiting for its answer; a panel would get no events.
+        guard NSApp.modalWindow == nil else { return }
         // A sheet has a question open; the palette would act behind it.
-        guard window?.sheetParent == nil, window?.attachedSheet == nil else { return }
+        guard window?.attachedSheet == nil else { return }
+        (window?.windowController as? WorkspaceWindowController)?.closeActivity()
         let palette = PaletteModel(
             items: paletteCatalog(over: window).items(menu: NSApp.mainMenu),
             recents: settings.preferences.paletteRecents)
@@ -41,9 +44,17 @@ extension AppDelegate {
         }
         catalog.startFavorite = { [weak self, weak controller] favorite in
             guard let self else { return }
-            let actions = controller?.actions ?? self.windowControllers.values.first?.actions
-            actions?.startFavorite(favorite)
+            let workspace = controller?.workspaceID ?? self.workspaceForNewSession()
+            self.showWorkspace(workspace)
+            self.windowControllers[workspace]?.actions.startFavorite(favorite)
         }
         return catalog
+    }
+
+    /// Where a favorite starts when no workspace window is in front: the
+    /// first workspace with a window, else the first, else a new one.
+    private func workspaceForNewSession() -> WorkspaceID {
+        (model.workspaces.first { windowControllers[$0.id] != nil } ?? model.workspaces.first)?.id
+            ?? model.newWorkspace()
     }
 }

@@ -1,3 +1,4 @@
+import AppKit
 import ArmadaleCore
 import Testing
 @testable import Armadale
@@ -55,5 +56,34 @@ struct SettingsSearchTests {
         preferences.setTheme("builtin.dracula", isDark: false)
         #expect(preferences.themeID(isDark: true) == "builtin.dracula")
         #expect(preferences.darkThemeID == "builtin.nord")
+    }
+
+    @Test func aSavedPlaceNearTheScreensEdgeIsMovedIn() {
+        let area = NSRect(x: 0, y: 0, width: 1440, height: 900)
+        let size = SettingsWindowController.contentSize
+        func place(_ x: CGFloat, _ y: CGFloat) -> NSPoint {
+            SettingsWindowController.topLeft(NSPoint(x: x, y: y), size: size, in: area)
+        }
+        #expect(place(100, 800) == NSPoint(x: 100, y: 800))
+        #expect(place(1200, 300) == NSPoint(x: 1440 - size.width, y: size.height))
+    }
+
+    /// Going to another tab and back must not lose what was selected or
+    /// under way.
+    @Test func aTabKeepsItsViewWhileAnotherIsShown() throws {
+        _ = NSApplication.shared
+        let settings = AppSettings.forTesting()
+        defer { settings.removeTestDefaults() }
+        let controller = SettingsWindowController(model: AppModel(defaultWorkingDirectory: "/"), settings: settings)
+        let split = try #require(controller.window?.contentViewController as? NSSplitViewController)
+        let tabs = try #require(split.splitViewItems.last?.viewController as? NSTabViewController)
+        controller.navigation.show(.profiles)
+        let profiles = tabs.tabViewItems[tabs.selectedTabViewItemIndex].viewController?.view
+        controller.navigation.show(.hosts)
+        #expect(tabs.selectedTabViewItemIndex == 3)
+        controller.navigation.show(.profiles)
+        #expect(tabs.selectedTabViewItemIndex == 2)
+        #expect(profiles != nil && tabs.tabViewItems[2].viewController?.view === profiles)
+        controller.window?.close()
     }
 }

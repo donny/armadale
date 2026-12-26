@@ -163,4 +163,61 @@ struct ActivityTests {
         #expect(ActivityList.tabNote(of: [], registry: f.registry) == nil)
     }
 
+    @Test func aRepeatedSignalKeepsItsPlaceAndABellKeepsTheText() async throws {
+        let f = try fixture()
+        defer { f.settings.removeTestDefaults() }
+        f.attention.signal(.notification(title: "", body: "Approve the edit?"), from: f.sessions[0])
+        try await Task.sleep(for: .milliseconds(5))
+        f.attention.signal(.bell, from: f.sessions[1])
+        let since = f.attention.note(of: f.sessions[0])?.date
+        try await Task.sleep(for: .milliseconds(5))
+        f.attention.signal(.bell, from: f.sessions[0])
+        #expect(f.attention.note(of: f.sessions[0])?.text == "Approve the edit?")
+        f.attention.signal(.notification(title: "", body: "Still waiting"), from: f.sessions[0])
+        #expect(f.attention.note(of: f.sessions[0]) == .init(text: "Still waiting", date: try #require(since)))
+        let sections = ActivityList.sections(model: f.model, registry: f.registry)
+        #expect(sections[0].entries.map(\.id) == [f.sessions[0], f.sessions[1]])
+        f.attention.clearAll()
+        f.attention.signal(.bell, from: f.sessions[0])
+        #expect(f.attention.note(of: f.sessions[0])?.text == "Rang the bell", "a new wait starts afresh")
+    }
+
+    @Test func aProgramsTextIsOneShortLine() throws {
+        let f = try fixture()
+        defer { f.settings.removeTestDefaults() }
+        f.attention.signal(
+            .notification(title: "Title\n\n", body: "one\n\ttwo" + String(repeating: " word", count: 1000)), from: f.sessions[0])
+        let text = try #require(f.attention.note(of: f.sessions[0])?.text)
+        #expect(text.hasPrefix("Title: one two word word"))
+        #expect(text.count <= AttentionCenter.maximumNoteLength)
+    }
+
+    @Test func aPointerAtRestSelectsNothing() {
+        let selection = ActivitySelection()
+        let row = SessionID(raw: "a")
+        selection.begin(pointerAt: NSPoint(x: 5, y: 5))
+        selection.pointer(at: NSPoint(x: 5, y: 5), over: row)
+        #expect(selection.session == nil)
+        selection.pointer(at: NSPoint(x: 6, y: 5), over: row)
+        #expect(selection.session == row)
+    }
+
+    /// ⌘W is File › Close Pane, which goes up from the key window: both
+    /// must take it before the workspace window behind them does.
+    @Test func theListAndThePaletteTakeClosePane() throws {
+        let f = try fixture()
+        defer { f.settings.removeTestDefaults() }
+        let list = ActivityHostingView(model: f.model, registry: f.registry)
+        var closed = 0
+        list.close = { closed += 1 }
+        let controller = ActivityViewController(list: list)
+        let close = #selector(WorkspaceWindowController.closePane(_:))
+        #expect(!list.responds(to: close), "the hosting view would have the menu item disabled")
+        #expect(list.nextResponder === controller)
+        #expect(list.tryToPerform(close, with: nil))
+        #expect(closed == 1)
+        let panel = PalettePanel(palette: PaletteModel(items: [], recents: [])) { closed += 1 }
+        #expect(panel.tryToPerform(close, with: nil))
+        #expect(closed == 2)
+    }
 }

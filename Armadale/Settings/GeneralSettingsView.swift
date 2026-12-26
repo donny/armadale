@@ -50,7 +50,7 @@ struct GeneralSettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .modifier(SettingsScroll(navigation: navigation))
+        .modifier(SettingsScroll(navigation: navigation, tab: .general))
     }
 }
 

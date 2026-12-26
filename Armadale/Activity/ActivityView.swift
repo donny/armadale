@@ -6,6 +6,23 @@ import SwiftUI
 @Observable
 final class ActivitySelection {
     var session: SessionID?
+    /// Where the pointer was when it last counted.
+    @ObservationIgnored private var pointer = NSPoint.zero
+
+    /// The list opens with nothing selected, whatever row lies under a
+    /// pointer that is at rest at `location`.
+    func begin(pointerAt location: NSPoint = NSEvent.mouseLocation) {
+        session = nil
+        pointer = location
+    }
+
+    /// The pointer is over a row. Rows also move under one that is at
+    /// rest; only a moved pointer selects.
+    func pointer(at location: NSPoint = NSEvent.mouseLocation, over row: SessionID) {
+        guard location != pointer else { return }
+        pointer = location
+        session = row
+    }
 }
 
 /// The Activity list: every session of every workspace, grouped by what it
@@ -42,11 +59,13 @@ struct ActivityView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(sections) { section in
-                        header(section)
+                        header(section, isFirst: section.id == sections.first?.id)
                         ForEach(section.entries) { entry in
                             ActivityRow(entry: entry, isSelected: selection.session == entry.id)
                                 .id(entry.id)
-                                .onHover { if $0 { selection.session = entry.id } }
+                                .onContinuousHover { phase in
+                                    if case .active = phase { selection.pointer(over: entry.id) }
+                                }
                                 .onTapGesture { reveal(entry.id) }
                                 .accessibilityAction { reveal(entry.id) }
                         }
@@ -60,11 +79,14 @@ struct ActivityView: View {
             .onChange(of: selection.session) {
                 guard let session = selection.session else { return }
                 proxy.scrollTo(session)
+                // The list is not a focusable control for VoiceOver to follow.
+                let title = sections.flatMap(\.entries).first { $0.id == session }?.title
+                if let title { AccessibilityNotification.Announcement(title).post() }
             }
         }
     }
 
-    private func header(_ section: ActivityList.Section) -> some View {
+    private func header(_ section: ActivityList.Section, isFirst: Bool) -> some View {
         HStack(spacing: 6) {
             Text(section.group.title)
                 .font(.system(size: 11, weight: .semibold))
@@ -74,7 +96,9 @@ struct ActivityView: View {
                 .font(.system(size: 11).monospacedDigit())
                 .foregroundStyle(.tertiary)
             Spacer()
-            if section.group == .attention {
+            // Also when all that needs attention is disconnected, and so listed
+            // under another heading.
+            if isFirst, (registry.attention?.total ?? 0) > 0 {
                 Button("Clear All") { registry.attention?.clearAll() }
                     .buttonStyle(.plain)
                     .font(.system(size: 11))

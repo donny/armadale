@@ -134,7 +134,7 @@ struct AppearanceSettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .modifier(SettingsScroll(navigation: navigation))
+        .modifier(SettingsScroll(navigation: navigation, tab: .appearance))
         .alert(importReport?.title ?? "", isPresented: importReportShown, presenting: importReport) { _ in
             Button("OK") {}
         } message: { report in
@@ -216,6 +216,7 @@ struct AppearanceSettingsView: View {
 
     /// Removes an imported theme; choices that used it go back to the defaults.
     private func removeTheme(_ entry: ThemeEntry) {
+        hoveredTheme = nil // its card goes without the pointer leaving it
         do {
             try settings.removeUserTheme(entry.id, model: model)
         } catch {
