@@ -3815,6 +3815,22 @@ was running or was started and the settings file was not written; the two
 helper copies in `bin` and the last-quit record were rewritten. AGENTS.md
 now says to check the copy before it is opened.
 
+## December 26, 2026: Armadale 0.1.4 (34), built and notarized, not published (a71f68a)
+
+On the owner's word: **0.1.4 (34), `main` with the round of December 25
+and 26, the theme previews and the Pane Overview in it, is notarized,
+stapled and installed on the Mac at hand in place of the released 0.1.3
+(33). It is not tagged, not on GitHub and not in the update feed.** The
+version rose with the build number because the tag `v0.1.3` exists.
+
+- The gate passed on the bumped tree (1095 tests; the SSH integration
+  tests did not run). `scripts/check-state-compat.sh`: schema 2; v0.1.0
+  and v0.1.1 answer `newerVersion`, v0.1.2 and v0.1.3 load it.
+- `scripts/install-release.sh --skip-update-signature`, 142 s.
+- **The installed copy, checked afterwards:** `codesign --verify --deep
+  --strict`, `spctl` ("Notarized Developer ID") and `stapler validate`
+  accept it. It was not launched: Armadale was not running.
+
 ---
 
 # Part 2: the history of each design section

@@ -109,6 +109,8 @@ under it, their commits:
   and the Pane Overview"), checked live. **Not checked live:** VoiceOver,
   the overview in dark and in full screen, and a real Claude Code or Codex
   in a picture.
+- December 26, 2026: all of the above built as 0.1.4 (34) (a71f68a),
+  notarized and installed on the owner's word; not tagged or published.
 
 ## Next
 
