@@ -3737,6 +3737,15 @@ workspace window in front; "Disconnected: Finished". These last fixes were
 made by the session that built the rest, and no separate reviewer read
 them.
 
+## December 26, 2026: the real windows, looked at
+
+The owner allowed pictures of the test copy's own windows, so the glass,
+the sidebar and the terminals were seen as they are on screen for the
+first time in this work, light and dark. Settings had a line under its
+title that broke off above the lists of Profiles and Hosts; it has none
+now, as System Settings. Terminals in a window that is wholly covered
+stand still and catch up when any part of it shows: not a fault.
+
 ---
 
 # Part 2: the history of each design section
