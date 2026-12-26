@@ -37,6 +37,7 @@ final class EmptyPaneView: NSView {
             guard focusStyle != oldValue else { return }
             chooser.isKeyTarget = focusStyle != .unfocused
             updateFocusOverlay()
+            header.model.isFocused = focusStyle != .unfocused
         }
     }
 
@@ -149,6 +150,7 @@ final class EmptyPaneView: NSView {
         PaneCardStyle.apply(to: self, overlay: focusOverlay, style: focusStyle, theme: cardTheme)
         var model = PaneHeaderModel.newSession
         model.foreground = cardTheme.foreground
+        model.isFocused = focusStyle != .unfocused
         header.model = model
     }
 

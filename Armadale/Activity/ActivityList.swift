@@ -93,6 +93,24 @@ enum ActivityList {
             since: attention?.date)
     }
 
+    /// What a sidebar tab row says under its title (DESIGN §1): the note of
+    /// the pane whose status the row's glyph shows. Nothing for a tab that
+    /// is only running, starting or cleanly ended, so that a row with a
+    /// second line is one worth reading.
+    static func tabNote(of sessions: [SessionID], registry: SessionRegistry) -> (status: SessionStatus, text: String)? {
+        let shown = registry.glyphStatus(of: sessions)
+        for id in sessions where registry.glyphStatus(of: id) == shown {
+            var exit: ProgramExit?
+            if case .ended(let known)? = registry.controllers[id]?.state { exit = known }
+            if shown == .pending || (shown == .ended && (exit?.status ?? 0) == 0) { continue }
+            let text = note(
+                status: shown, exit: exit, progress: registry.progress(of: id),
+                attention: registry.attention?.note(of: id)?.text)
+            if !text.isEmpty { return (shown, text) }
+        }
+        return nil
+    }
+
     static func note(
         status: SessionStatus, exit: ProgramExit?, progress: TerminalProgress?, attention: String?
     ) -> String {

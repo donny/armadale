@@ -93,7 +93,9 @@ under it, their commits:
 - December 25, 2026, on the branch `claude/project-thread-1wb5d0`, not
   on `main`: a round on ease of use and looks (`docs/HISTORY.md`, from
   "a command palette" on). The command palette, ⇧⌘P;
-  the Activity list, ⌥⌘A, with working as a status.
+  the Activity list, ⌥⌘A, with working as a status; a visual pass over
+  tabs, panes, sidebar and chooser (its tab text strengths depart from the
+  native bar the owner had matched: to be judged on screen).
 
 ## Next
 

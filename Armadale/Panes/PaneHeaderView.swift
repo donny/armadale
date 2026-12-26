@@ -19,6 +19,9 @@ struct PaneHeaderModel: Equatable, Sendable {
     /// The pane theme's foreground, which the header uses at reduced
     /// strengths so it suits any theme.
     var foreground = TerminalColor(hex: 0x808080)
+    /// The pane has the keyboard, or is the only one on screen: its title is
+    /// at full strength.
+    var isFocused = true
     /// The pane is being recorded: a pulsing red dot between the text and
     /// "…" (DESIGN §8, "Recording a pane"); the "…" menu stops it.
     var isRecording = false
@@ -58,7 +61,8 @@ struct PaneHeaderView: View {
             .font(.system(size: 12, weight: .semibold))
             .foregroundStyle(model.needsAttention
                 ? AnyShapeStyle(StatusGlyph.attentionColor)
-                : AnyShapeStyle(Color(nsColor: PaneCardStyle.nsColor(model.foreground)).opacity(PaneCardStyle.titleOpacity)))
+                : AnyShapeStyle(Color(nsColor: PaneCardStyle.nsColor(model.foreground))
+                    .opacity(model.isFocused ? PaneCardStyle.focusedTitleOpacity : PaneCardStyle.titleOpacity)))
             .lineLimit(1)
             .truncationMode(.middle)
     }

@@ -238,6 +238,26 @@ struct TabBarContrastTests {
         #expect(TabBarStyle.detailAlpha.dark <= TabBarStyle.unselectedTitleAlpha.dark)
     }
 
+    /// Text of `alpha` black or white on a grey made of `layers` over
+    /// `window`, as a WCAG contrast ratio.
+    private func contrast(text: CGFloat, alpha: CGFloat, window: CGFloat, track: CGFloat) -> CGFloat {
+        func over(_ colour: CGFloat, _ alpha: CGFloat, _ below: CGFloat) -> CGFloat { colour * alpha + below * (1 - alpha) }
+        func luminance(_ v: CGFloat) -> CGFloat { v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4) }
+        let ground = over(text, track, window)
+        let pair = [luminance(ground), luminance(over(text, alpha, ground))].sorted()
+        return (pair[1] + 0.05) / (pair[0] + 0.05)
+    }
+
+    @Test func unselectedTitlesAndBadgesAreReadable() {
+        // The track's fill over a window background of about 0.93 and 0.12.
+        let title = TabBarStyle.unselectedTitleAlpha
+        #expect(contrast(text: 0, alpha: title.light, window: 0.93, track: 0.088) >= 4.5)
+        #expect(contrast(text: 1, alpha: title.dark, window: 0.12, track: 0.11) >= 4.5)
+        let detail = TabBarStyle.detailAlpha
+        #expect(contrast(text: 0, alpha: detail.light, window: 0.93, track: 0.088) >= 3)
+        #expect(contrast(text: 1, alpha: detail.dark, window: 0.12, track: 0.11) >= 3)
+    }
+
     @Test func increasedContrastStrengthensEveryHairline() {
         for line in TabBarStyle.Hairline.allCases {
             let standard = TabBarStyle.tint(line, increasedContrast: false)

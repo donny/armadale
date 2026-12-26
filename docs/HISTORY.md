@@ -3600,6 +3600,29 @@ designs. Built on the branch `claude/project-thread-1wb5d0`.
   popover in full screen, VoiceOver, and the look of the glass (Screen
   Recording was not granted).
 
+## December 25, 2026: a visual pass over tabs, panes, sidebar and chooser
+
+- **What changed.** Unselected tab titles and ⌘N badges are readable,
+  above all in dark; the selected pill stands out in dark. The focused
+  pane has a 2 pt accent border at 90 % (it was 1.5 pt at 55 %) and its
+  title at full strength. Borders follow Increase Contrast. A sidebar tab
+  row says what its session wants, how far it is or how it failed. The
+  chooser lost its large icon and gained icon tiles and a return mark.
+- **Kept, as the owner decided before:** unfocused panes are not dimmed,
+  sidebar rows have no highlight and semibold is the shown path's, the
+  header has no buttons but "…", the tab bar keeps the native bar's shape
+  and sizes.
+- **Departs from an owner's decision:** the tab bar's text strengths were
+  matched to the native bar on October 30, 2026 (0.5 light, 0.22 dark). In
+  dark that is under 2:1 on the track, so they are now 0.62 and 0.66; the
+  dark selected pill went from 3.5 % to 14 % white.
+- **Checked.** 3 new tests. Live on a test build in light and dark, by
+  drawing the app's own views: tabs, a three-pane split, the sidebar's
+  second lines, the chooser wide and compact. Found that way and fixed:
+  the second line began under the icon, not the title.
+- **Not checked:** the sidebar's real colours (drawing a view alone does
+  not show its vibrancy), Increase Contrast and VoiceOver live.
+
 ---
 
 # Part 2: the history of each design section
