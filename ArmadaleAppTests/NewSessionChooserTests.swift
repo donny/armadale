@@ -112,6 +112,47 @@ struct NewSessionChooserTests {
         #expect(chooser.selection == nil)
     }
 
+    // MARK: Starters
+
+    /// With no favorite, every profile can be started at once; the first
+    /// favorite takes their place.
+    @Test func withoutFavoritesEveryProfileIsOffered() throws {
+        let (model, actions, settings, workspace) = fixture()
+        defer { settings.removeTestDefaults() }
+        actions.newTab()
+        let pane = try #require(model.selectedTab(in: workspace)?.focusedPaneID)
+        let chooser = NewSessionChooser(model: model, paneID: pane, actions: actions)
+        #expect(chooser.choices.map(\.name) == model.profiles.map(\.name))
+        #expect(chooser.returnOpensDialog, "nothing is selected by itself")
+        #expect(chooser.choices.allSatisfy { $0.request.workingDirectory == "/repo" }, "as the dialog proposes")
+        chooser.handle(.down)
+        chooser.handle(.down)
+        #expect(chooser.handle(.confirm))
+        let session = try focusedSession(model, workspace)
+        #expect(session.profileID == model.profiles[1].id)
+        #expect(session.workingDirectory == "/repo")
+        #expect(model.favorites.isEmpty, "starting one saves nothing")
+
+        _ = addFavorites(to: model)
+        #expect(chooser.starters.isEmpty)
+        #expect(chooser.choices == model.favorites)
+    }
+
+    /// The palette's New … Session: the empty pane in front, else a tab.
+    @Test func aProfileStartsInTheEmptyPaneElseInANewTab() throws {
+        let (model, actions, settings, workspace) = fixture()
+        defer { settings.removeTestDefaults() }
+        let tabs = { model.workspace(workspace)?.tabGroups.first?.tabs.count }
+        #expect(tabs() == 1)
+        #expect(actions.startSession(profile: Profile.shell.id) != nil)
+        #expect(tabs() == 2, "the first pane has a session")
+        actions.newTab()
+        #expect(actions.startSession(profile: Profile.codex.id) != nil)
+        #expect(tabs() == 3, "in the empty pane")
+        #expect(actions.startSession(profile: ProfileID(raw: "gone")) == nil)
+        #expect(tabs() == 3)
+    }
+
     // MARK: Return, Escape, clicks
 
     /// Return with a favorite selected starts it in the pane, with the

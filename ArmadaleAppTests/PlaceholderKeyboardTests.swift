@@ -190,3 +190,26 @@ struct PlaceholderKeyboardTests {
         #expect(try await !mode(25, of: surface), "still hidden")
     }
 }
+
+@Suite("A program that is not installed")
+@MainActor
+struct MissingProgramTests {
+    @Test(arguments: [
+        ("zsh:1: command not found: codex", "codex"),
+        ("bash: line 1: codex: command not found", "codex"),
+        ("sh: 1: my-tool: not found", "my-tool"),
+        ("fish: Unknown command: codex", "codex"),
+    ])
+    func isRecognizedInEveryShellsWords(output: String, name: String) {
+        let failure = "The session ended as soon as it started.\n" + output
+        #expect(SessionPlaceholderView.missingProgram(in: failure) == name)
+    }
+
+    @Test(arguments: [
+        nil, "The session ended as soon as it started.", "make: *** No rule to make target. Stop.",
+        "error: config file not found in /etc", "HTTP 404: page not found: retry later",
+    ])
+    func otherFailuresAreShownAsTheyAre(failure: String?) {
+        #expect(SessionPlaceholderView.missingProgram(in: failure) == nil)
+    }
+}

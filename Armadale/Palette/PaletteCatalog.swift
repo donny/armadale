@@ -13,6 +13,9 @@ struct PaletteCatalog {
     var reveal: (SessionID) -> Void = { _ in }
     var showWorkspace: (WorkspaceID) -> Void = { _ in }
     var startFavorite: (FavoriteID) -> Void = { _ in }
+    var startProfile: (ProfileID) -> Void = { _ in }
+    /// Where a session of ``startProfile`` begins.
+    var proposedDirectory = "~"
     var showSettings: (SettingsWindowController.Tab, SettingsAnchor?) -> Void = { _, _ in }
     /// The themes offered, and what choosing one does.
     var themes: [ThemeEntry] = []
@@ -20,7 +23,7 @@ struct PaletteCatalog {
     var performMenuItem: (NSMenuItem) -> Void = { _ in }
 
     func items(menu: NSMenu?) -> [PaletteItem] {
-        sessions() + tabs() + tabGroups() + workspaces() + favorites() + (menu.map(commands(in:)) ?? []) + settings()
+        sessions() + tabs() + tabGroups() + workspaces() + favorites() + profiles() + (menu.map(commands(in:)) ?? []) + settings()
     }
 
     // MARK: Places
@@ -38,7 +41,7 @@ struct PaletteCatalog {
             return PaletteItem(
                 id: "session.\(id.raw)", section: .session, title: registry.displayName(of: session),
                 detail: self.place(model.workspace(place.workspace)?.name, model.tabGroup(place.tabGroup)?.name),
-                symbol: profile?.icon ?? "terminal",
+                symbol: ProfileIcon.symbol(profile?.icon ?? "terminal"),
                 keywords: [
                     profile?.name, host, model.abbreviatedDirectory(session.workingDirectory, location: session.location),
                 ].compactMap { $0 },
@@ -108,9 +111,19 @@ struct PaletteCatalog {
             return PaletteItem(
                 id: "favorite.\(favorite.id.raw)", section: .favorite, title: favorite.name,
                 detail: hostName(of: favorite.request.location),
-                symbol: profile?.icon ?? "terminal",
+                symbol: ProfileIcon.symbol(profile?.icon ?? "terminal"),
                 keywords: ["Start Favorite", profile?.name ?? ""],
                 perform: { startFavorite(favorite.id) })
+        }
+    }
+
+    /// A new session of each profile, on this Mac.
+    func profiles() -> [PaletteItem] {
+        model.profiles.map { profile in
+            PaletteItem(
+                id: "profile.\(profile.id.raw)", section: .favorite, title: "New \(profile.name) Session",
+                detail: proposedDirectory, symbol: ProfileIcon.symbol(profile.icon), keywords: ["Start"],
+                perform: { startProfile(profile.id) })
         }
     }
 
@@ -125,9 +138,10 @@ struct PaletteCatalog {
 
     /// Armadale's own menu items that are enabled now. Hidden ones are left
     /// out: alternates of a command already listed, and Show Tab 1…9, whose
-    /// tabs are listed by name.
+    /// tabs are listed by name. The application menu's come last: About
+    /// and Hide are what one looks for least.
     func commands(in main: NSMenu) -> [PaletteItem] {
-        main.items.flatMap { top -> [PaletteItem] in
+        (main.items.dropFirst() + main.items.prefix(1)).flatMap { top -> [PaletteItem] in
             guard let menu = top.submenu, MainMenu.isOwnItem(top) else { return [] }
             // Validates the items against the window in front.
             menu.update()

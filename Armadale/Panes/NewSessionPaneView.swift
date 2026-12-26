@@ -15,7 +15,8 @@ struct NewSessionPaneView: View {
     /// a terminal does (and so gives it the arrow keys, Return and Escape).
     var focusPane: () -> Void = {}
 
-    static let emptyHint = "No favorites yet. New Session… starts one and can save it as a favorite."
+    /// Below the starters, where the favorites will be.
+    static let startersHint = "New Session… has more choices, and saves the ones you use as favorites."
 
     var body: some View {
         GeometryReader { proxy in
@@ -39,14 +40,13 @@ struct NewSessionPaneView: View {
                 .font(compact ? .headline : .title2.weight(.semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            if chooser.favorites.isEmpty {
-                Text(Self.emptyHint)
-                    .font(compact ? .callout : .body)
+            favoriteList(compact: compact)
+                .padding(.top, compact ? 0 : 4)
+            if chooser.favorites.isEmpty, !compact {
+                Text(Self.startersHint)
+                    .font(.callout)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-            } else {
-                favoriteList(compact: compact)
-                    .padding(.top, compact ? 0 : 4)
             }
             // The full labels when they fit, else "New…", else stacked.
             ViewThatFits(in: .horizontal) {
@@ -109,13 +109,14 @@ struct NewSessionPaneView: View {
 
     private func rows(compact: Bool) -> some View {
         VStack(spacing: 2) {
-            ForEach(chooser.favorites) { favorite in
+            ForEach(chooser.choices) { favorite in
                 FavoriteChoiceRow(
                     chooser: chooser,
                     favorite: favorite,
                     problem: chooser.problem(of: favorite),
                     isSelected: chooser.selectedFavoriteID == favorite.id,
                     compact: compact)
+                .modifier(FavoriteManagement(chooser: chooser, favorite: favorite, isEnabled: !chooser.favorites.isEmpty))
                 .id(favorite.id)
             }
         }
@@ -137,15 +138,11 @@ private struct FavoriteChoiceRow: View {
     /// directory line, less padding.
     let compact: Bool
     @State private var isHovering = false
-    /// Where a favorite dragged over this row would land, while one is.
-    @State private var dropEdge: NewSessionChooser.DropEdge?
 
     private var model: AppModel { chooser.model }
 
     var body: some View {
         let id = favorite.id
-        let canMoveUp = chooser.canMove(id, by: -1)
-        let canMoveDown = chooser.canMove(id, by: 1)
         HStack(spacing: compact ? 6 : 10) {
             Image(systemName: problem == nil
                 ? ProfileIcon.symbol(model.profile(favorite.request.profileID)?.icon ?? "")
@@ -196,42 +193,10 @@ private struct FavoriteChoiceRow: View {
         .background(background, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
         .contentShape(Rectangle())
         .opacity(problem == nil ? 1 : 0.55)
-        .overlay(alignment: dropEdge == .below ? .bottom : .top) {
-            if dropEdge != nil {
-                // Where the dragged favorite lands, as the tab bar's bar.
-                Capsule().fill(Color.accentColor)
-                    .frame(height: 2)
-                    .padding(.horizontal, 4)
-                    .offset(y: dropEdge == .below ? 2 : -2)
-            }
-        }
         .onHover { isHovering = $0 }
         .onTapGesture {
             guard problem == nil else { return }
             chooser.start(id)
-        }
-        .draggable(FavoriteDragItem.dragging(id)) {
-            Label(favorite.name, systemImage: "star")
-                .padding(6)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
-        }
-        .dropDestination(for: FavoriteDragItem.self) { items, _ in
-            dropEdge = nil
-            return chooser.drop(items, onto: id)
-        } isTargeted: { targeted in
-            dropEdge = targeted ? FavoriteDragItem.lastDragged.flatMap {
-                NewSessionChooser.dropEdge(of: $0, onto: id, in: chooser.favorites.map(\.id))
-            } : nil
-        }
-        .contextMenu {
-            Button("Edit…") { chooser.edit(id) }
-            Divider()
-            Button("Move Up") { chooser.move(id, by: -1) }
-                .disabled(!canMoveUp)
-            Button("Move Down") { chooser.move(id, by: 1) }
-                .disabled(!canMoveDown)
-            Divider()
-            Button("Remove") { chooser.remove(id) }
         }
         .accessibilityElement(children: .combine)
         // On the combined element: before it, each text and image would carry
@@ -242,12 +207,6 @@ private struct FavoriteChoiceRow: View {
             guard problem == nil else { return }
             chooser.start(id)
         }
-        .accessibilityAction(named: "Edit…") { chooser.edit(id) }
-        .accessibilityActions {
-            if canMoveUp { Button("Move Up") { chooser.move(id, by: -1) } }
-            if canMoveDown { Button("Move Down") { chooser.move(id, by: 1) } }
-        }
-        .accessibilityAction(named: "Remove") { chooser.remove(id) }
     }
 
     private var background: Color {
@@ -276,6 +235,70 @@ private struct FavoriteChoiceRow: View {
         let shown = trimmed.isEmpty ? "~" : trimmed
         guard case .local = favorite.request.location else { return shown }
         return ProfileIcon.abbreviatingHome(shown, home: model.defaultWorkingDirectory)
+    }
+}
+
+/// What a favorite's row has beyond starting it: dragging it to another
+/// place, and Edit…, Move Up, Move Down and Remove in its context menu and
+/// as accessibility actions. A starter has none of it.
+private struct FavoriteManagement: ViewModifier {
+    let chooser: NewSessionChooser
+    let favorite: Favorite
+    let isEnabled: Bool
+    /// Where a favorite dragged over this row would land, while one is.
+    @State private var dropEdge: NewSessionChooser.DropEdge?
+
+    func body(content: Content) -> some View {
+        if isEnabled {
+            managed(content)
+        } else {
+            content
+        }
+    }
+
+    private func managed(_ content: Content) -> some View {
+        let id = favorite.id
+        let canMoveUp = chooser.canMove(id, by: -1)
+        let canMoveDown = chooser.canMove(id, by: 1)
+        return content
+            .overlay(alignment: dropEdge == .below ? .bottom : .top) {
+                if dropEdge != nil {
+                    // Where the dragged favorite lands, as the tab bar's bar.
+                    Capsule().fill(Color.accentColor)
+                        .frame(height: 2)
+                        .padding(.horizontal, 4)
+                        .offset(y: dropEdge == .below ? 2 : -2)
+                }
+            }
+            .draggable(FavoriteDragItem.dragging(id)) {
+                Label(favorite.name, systemImage: "star")
+                    .padding(6)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
+            }
+            .dropDestination(for: FavoriteDragItem.self) { items, _ in
+                dropEdge = nil
+                return chooser.drop(items, onto: id)
+            } isTargeted: { targeted in
+                dropEdge = targeted ? FavoriteDragItem.lastDragged.flatMap {
+                    NewSessionChooser.dropEdge(of: $0, onto: id, in: chooser.favorites.map(\.id))
+                } : nil
+            }
+            .contextMenu {
+                Button("Edit…") { chooser.edit(id) }
+                Divider()
+                Button("Move Up") { chooser.move(id, by: -1) }
+                    .disabled(!canMoveUp)
+                Button("Move Down") { chooser.move(id, by: 1) }
+                    .disabled(!canMoveDown)
+                Divider()
+                Button("Remove") { chooser.remove(id) }
+            }
+            .accessibilityAction(named: "Edit…") { chooser.edit(id) }
+            .accessibilityActions {
+                if canMoveUp { Button("Move Up") { chooser.move(id, by: -1) } }
+                if canMoveDown { Button("Move Down") { chooser.move(id, by: 1) } }
+            }
+            .accessibilityAction(named: "Remove") { chooser.remove(id) }
     }
 }
 

@@ -141,5 +141,7 @@ struct CommandPaletteTests {
             #expect(!commands.contains { $0.title == title })
         }
         #expect(Set(commands.map(\.id)).count == commands.count)
+        #expect(commands.first?.detail == "File")
+        #expect(commands.last?.detail == menu.items[0].title, "the application menu's come last")
     }
 }

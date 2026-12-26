@@ -3,8 +3,8 @@ import Foundation
 import Observation
 
 /// The decisions of the New Session chooser an empty pane shows (DESIGN §8,
-/// "New sessions"), without any view: the favorites it lists, which one is
-/// selected, and what a click, a key or a button does. ``NewSessionPaneView``
+/// "New sessions"), without any view: the favorites it lists (or, with none,
+/// a starter for each profile), which one is selected, and what a click, a key or a button does. ``NewSessionPaneView``
 /// shows it and ``EmptyPaneView`` feeds it keys; the tests drive it
 /// directly.
 ///
@@ -53,10 +53,26 @@ final class NewSessionChooser {
         model.favoriteProblem(favorite)
     }
 
-    /// The favorites that can start, in order: the ones the arrow keys
+    /// What is offered while there is no favorite: every profile, on this
+    /// Mac, in the directory the dialog would propose. They are not in the
+    /// model; one becomes a favorite only through the dialog.
+    var starters: [Favorite] {
+        guard favorites.isEmpty else { return [] }
+        let directory = actions?.proposedDirectory ?? "~"
+        return model.profiles.map { profile in
+            Favorite(
+                id: FavoriteID(raw: "starter.\(profile.id.raw)"), name: profile.name,
+                request: SessionRequest(profileID: profile.id, workingDirectory: directory))
+        }
+    }
+
+    /// The rows listed: the favorites, else the starters.
+    var choices: [Favorite] { favorites.isEmpty ? starters : favorites }
+
+    /// The choices that can start, in order: the ones the arrow keys
     /// move through.
     private var startable: [FavoriteID] {
-        favorites.filter { problem(of: $0) == nil }.map(\.id)
+        choices.filter { problem(of: $0) == nil }.map(\.id)
     }
 
     /// The selection, if it still names a favorite that can start.
@@ -117,7 +133,10 @@ final class NewSessionChooser {
     /// a session was started.
     @discardableResult
     func start(_ id: FavoriteID) -> Bool {
-        actions?.startFavorite(id, in: paneID) != nil
+        if let starter = starters.first(where: { $0.id == id }) {
+            return actions?.startSession(starter.request, in: paneID) != nil
+        }
+        return actions?.startFavorite(id, in: paneID) != nil
     }
 
     /// New Session…: the dialog, as a sheet on the window.

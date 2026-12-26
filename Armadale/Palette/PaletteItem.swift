@@ -17,7 +17,7 @@ struct PaletteItem: Identifiable {
             case .tab: "Tabs"
             case .tabGroup: "Tab Groups"
             case .workspace: "Workspaces"
-            case .favorite: "Start a Favorite"
+            case .favorite: "Start a Session"
             case .command: "Commands"
             case .settings: "Settings"
             }

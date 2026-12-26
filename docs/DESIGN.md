@@ -881,7 +881,9 @@ backend builds the two operations itself:
   `main.zig`/`loop.zig`); a client dropped earlier would leave the next one
   without a replay. A program that exits before the second attach surfaces
   as `runtimeFailure("The session ended as soon as it started.")` with
-  whatever it printed.
+  whatever it printed. When that is a shell's "command not found", the
+  *Session Ended* card names the command instead and says to install it
+  (`SessionPlaceholderView.missingProgram`).
 
 ### Client stream filtering
 
@@ -3002,12 +3004,15 @@ Settings tabs. Everything in it can be reached some other way too.
   first 200 characters of a text are searched.
 - **The commands** (`PaletteCatalog`) are Armadale's own items of the
   menu bar that are enabled for the window in front, with their
-  shortcuts, so palette and menus cannot disagree. Left out: Edit's text
+  shortcuts, so palette and menus cannot disagree. The application
+  menu's (About, Hide, Quit) come last. Left out: Edit's text
   commands, whose target is whatever has the keyboard, and hidden items.
   A session is listed once; its tab only when it has a title of its own,
   several panes or no session.
-- **Start a Favorite** starts it in the focused pane when that is empty,
-  else in a new tab. With no workspace window in front it starts in the
+- **Start a Session** lists the favorites and, for every profile, New …
+  Session, which starts it on this Mac in the directory the dialog would
+  propose. Either starts in the focused pane when that is empty, else in
+  a new tab. With no workspace window in front it starts in the
   first workspace that has a window (else the first there is), which
   comes to the front. A favorite that cannot start is not listed.
 - The recent choices are identifiers in the preferences
@@ -3074,8 +3079,10 @@ A new pane never starts a local shell by itself. It asks.
   mode), a separator, **Move Up** and **Move Down** (disabled on the first
   and the last row), a separator, and **Remove** (no question). The order
   is the model's, so every chooser shows it. With no favorites the
-  card says "No favorites yet. New Session… starts one and can save it as
-  a favorite." Cancel closes the pane through the
+  rows are **starters** (`NewSessionChooser.starters`), one for each
+  profile, on this Mac and in the directory the dialog would propose:
+  started like a favorite, but not saved, so without the drag and the
+  context menu. The first favorite takes their place. Cancel closes the pane through the
   normal close path with no confirmation (nothing is running), so when it
   was the tab's only pane the tab, group and workspace cascade as a clean
   exit does (section 4): New Workspace then Cancel closes the new window

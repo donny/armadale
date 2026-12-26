@@ -165,11 +165,17 @@ final class WorkspaceActions {
     /// a pane that is gone or has a session.
     func newSession(in paneID: PaneID) {
         guard model.pane(paneID)?.isEmpty == true else { return }
-        let directorySession = model.focusedSessionID(in: workspaceID) ?? lastFocusedSessionID
         let form = NewSessionForm(
             model: model, mode: .newSession(paneID), directorySession: directorySession, aliasLoader: sshAliasLoader)
         presentSheet(form: form) { [weak self] in self?.startNewSession(form) }
     }
+
+    /// The session a new one takes its directory from.
+    private var directorySession: SessionID? { model.focusedSessionID(in: workspaceID) ?? lastFocusedSessionID }
+
+    /// The directory the dialog proposes, and a session started without it
+    /// begins in.
+    var proposedDirectory: String { NewSessionForm.prefilledDirectory(in: model, from: directorySession) }
 
     /// The favorite's Edit… in the chooser: the dialog in edit mode, as a
     /// sheet on this window. Save updates the favorite; nothing is started.
@@ -270,11 +276,16 @@ final class WorkspaceActions {
     /// has a session.
     @discardableResult
     func startFavorite(_ id: FavoriteID, in paneID: PaneID) -> SessionID? {
-        guard let favorite = model.favorite(id), model.favoriteProblem(favorite) == nil,
-              model.pane(paneID)?.isEmpty == true
-        else { return nil }
+        guard let favorite = model.favorite(id), model.favoriteProblem(favorite) == nil else { return nil }
+        return startSession(favorite.request, in: paneID)
+    }
+
+    /// Starts `request` in the empty pane `paneID` as a favorite is started.
+    @discardableResult
+    func startSession(_ request: SessionRequest, in paneID: PaneID) -> SessionID? {
+        guard model.pane(paneID)?.isEmpty == true else { return nil }
         rename.commit()
-        guard let session = model.startSession(in: paneID, request: favorite.request) else { return nil }
+        guard let session = model.startSession(in: paneID, request: request) else { return nil }
         model.focus(pane: paneID)
         focusPaneWhenShown(paneID)
         return session
@@ -289,6 +300,17 @@ final class WorkspaceActions {
         if let pane = focusedEmptyPane { return startFavorite(id, in: pane) }
         newTab()
         return focusedEmptyPane.flatMap { startFavorite(id, in: $0) }
+    }
+
+    /// The command palette's New … Session: `profile` on this Mac in the
+    /// proposed directory, in the focused pane if it is empty, else in a
+    /// new tab.
+    @discardableResult
+    func startSession(profile: ProfileID) -> SessionID? {
+        guard model.profile(profile) != nil else { return nil }
+        let request = SessionRequest(profileID: profile, workingDirectory: proposedDirectory)
+        if focusedEmptyPane == nil { newTab() }
+        return focusedEmptyPane.flatMap { startSession(request, in: $0) }
     }
 
     private var focusedEmptyPane: PaneID? {
