@@ -84,9 +84,15 @@ struct HostsSettingsView: View {
             if let host = selectedHost {
                 HostEditor(model: model, host: host, tools: tools)
                     .id(host.id)
-            } else {
+            } else if model.hosts.isEmpty {
                 emptyState
+            } else {
+                Color.clear
             }
+        }
+        // Hosts also come from the New Session dialog.
+        .onChange(of: model.hosts.map(\.id), initial: true) {
+            if selectedHost == nil { selection = model.hosts.first?.id }
         }
         .alert(removalTitle, isPresented: isConfirmingRemoval, presenting: pendingRemoval) { id in
             Button("Remove", role: .destructive) { remove(id) }

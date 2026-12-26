@@ -102,7 +102,9 @@ struct PaletteView: View {
 private struct PaletteRowView: View {
     let row: PaletteModel.Row
     let isSelected: Bool
-    /// Readable on every accent colour, yellow included.
+    /// A selected list row's own pair of colours. The accent colour itself
+    /// is too light for white text when it is yellow.
+    private static let selectedFill = Color(nsColor: .selectedContentBackgroundColor)
     private static let selectedText = Color(nsColor: .alternateSelectedControlTextColor)
 
     var body: some View {
@@ -138,7 +140,7 @@ private struct PaletteRowView: View {
         .foregroundStyle(isSelected ? AnyShapeStyle(Self.selectedText) : AnyShapeStyle(.primary))
         .padding(.horizontal, 12)
         .frame(height: 34)
-        .background(isSelected ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 10))
+        .background(isSelected ? AnyShapeStyle(Self.selectedFill) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 10))
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)

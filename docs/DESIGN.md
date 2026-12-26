@@ -148,7 +148,7 @@ action, for VoiceOver.
 **A tab row's second line** (`ActivityList.tabNote`, unit-tested) is what
 the pane behind the row's glyph has to say, in caption size under the
 title: the text it asked for attention with (purple, up to two lines), its
-progress, that it is disconnected, or the exit status it failed with. A tab
+progress, that it is disconnected (with what it had asked), or the exit status it failed with. A tab
 that is only running, starting or cleanly ended has one line, so a row with
 two is one worth reading.
 

@@ -101,7 +101,7 @@ under it, their commits:
   had no second reader. **Not checked live:** progress from a real Claude
   Code or Codex, full screen, VoiceOver, Increase Contrast, and the
   colours of the real sidebar and glass (pictures were drawings of the
-  app's own views; Screen Recording was not granted).
+  app's own views).
 
 ## Next
 
