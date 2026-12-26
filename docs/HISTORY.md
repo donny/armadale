@@ -3681,6 +3681,22 @@ What mattered:
 - 10 more tests, one of which follows OSC 9;4 from a program's output to
   the glyph.
 
+## December 26, 2026: something to start on the first screen
+
+A walk through the app from an empty state directory. The first thing a new
+user saw was a card that said "No favorites yet" and a button to a dialog
+with five fields. It now lists the profiles, each one click (or ↓ and
+Return) from running. The rule that a new pane never starts a shell by
+itself stands: it still asks. As the starters go once there is a favorite,
+the palette has New … Session for every profile.
+
+Choosing Codex on a Mac without it gave "no longer running" over the
+shell's own error. The card now says that the command was not found and
+what to do (`SessionPlaceholderView.missingProgram`). Only a program that
+ends at once is recognized; one that exits with status 127 later has its
+output on screen. Seen live with zsh; bash, sh and fish by their wording in
+tests.
+
 ---
 
 # Part 2: the history of each design section

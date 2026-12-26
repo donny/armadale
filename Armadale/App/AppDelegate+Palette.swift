@@ -42,16 +42,19 @@ extension AppDelegate {
             guard let action = item.action else { return }
             NSApp.sendAction(action, to: item.target, from: item)
         }
-        catalog.startFavorite = { [weak self, weak controller] favorite in
-            guard let self else { return }
+        let actions: () -> WorkspaceActions? = { [weak self, weak controller] in
+            guard let self else { return nil }
             let workspace = controller?.workspaceID ?? self.workspaceForNewSession()
             self.showWorkspace(workspace)
-            self.windowControllers[workspace]?.actions.startFavorite(favorite)
+            return self.windowControllers[workspace]?.actions
         }
+        catalog.startFavorite = { actions()?.startFavorite($0) }
+        catalog.startProfile = { actions()?.startSession(profile: $0) }
+        if let controller { catalog.proposedDirectory = controller.actions.proposedDirectory }
         return catalog
     }
 
-    /// Where a favorite starts when no workspace window is in front: the
+    /// Where a session starts when no workspace window is in front: the
     /// first workspace with a window, else the first, else a new one.
     private func workspaceForNewSession() -> WorkspaceID {
         (model.workspaces.first { windowControllers[$0.id] != nil } ?? model.workspaces.first)?.id
