@@ -88,8 +88,8 @@ enum MainMenu {
         view.addItem(withTitle: "Command Palette…", action: #selector(AppDelegate.showCommandPalette(_:)),
                      keyEquivalent: "p").keyEquivalentModifierMask = [.command, .shift]
         // Not ⌘., which is macOS's Cancel in every alert and sheet, nor
-        // ⇧⌘A, which Terminal's service "Search man Page Index in Terminal"
-        // takes first in the Services menu of every app.
+        // ⇧⌘A, the default key of Terminal's service "Search man Page Index
+        // in Terminal", which every app offers for selected text.
         view.addItem(withTitle: "Activity", action: #selector(WorkspaceWindowController.showActivity(_:)),
                      keyEquivalent: "a").keyEquivalentModifierMask = [.command, .option]
         view.addItem(.separator())

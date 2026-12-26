@@ -31,6 +31,7 @@ struct ThemeBrowser: View {
                 TextField("Filter Themes", text: $filter, prompt: Text("Filter themes"))
                     .labelsHidden()
                     .textFieldStyle(.roundedBorder)
+                    .onChange(of: filter) { hover(nil) }
             }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 12)], spacing: 12) {
                 ForEach(Self.listed(themes, filter: filter, isDark: isDark)) { entry in

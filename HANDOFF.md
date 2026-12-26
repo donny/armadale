@@ -96,7 +96,12 @@ under it, their commits:
   the Activity list, ⌥⌘A, with working as a status; a visual pass over
   tabs, panes, sidebar and chooser (its tab text strengths depart from the
   native bar the owner had matched: to be judged on screen); two favorites
-  fixes; Settings with a sidebar, a search and a theme browser.
+  fixes; Settings with a sidebar, a search and a theme browser. A separate
+  reviewer read the whole branch; the findings are fixed, and that fix has
+  had no second reader. **Not checked live:** progress from a real Claude
+  Code or Codex, full screen, VoiceOver, Increase Contrast, and the
+  colours of the real sidebar and glass (pictures were drawings of the
+  app's own views; Screen Recording was not granted).
 
 ## Next
 

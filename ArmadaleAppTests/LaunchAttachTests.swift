@@ -247,6 +247,30 @@ struct LaunchAttachTests {
         #expect(f.registry.runningSessionCount() == 1)
     }
 
+    /// OSC 9;4 all the way from the program's output to the glyph, and gone
+    /// with the program.
+    @Test func progressReportedByAProgramMakesItsSessionWorkingUntilItEnds() async throws {
+        let f = await makeFixture(count: 2, attention: true)
+        defer { f.cleanUp() }
+        let session = f.sessions[1]
+        let controller = try #require(f.registry.controller(for: session))
+        #expect(await eventually { controller.state == .attached })
+        let handle = try #require(await f.backend.handle(session))
+        handle.emit(Array("\u{1b}]9;4;1;40\u{07}".utf8))
+        #expect(await eventually { f.registry.glyphStatus(of: session) == .working })
+        #expect(f.registry.progress(of: session) == .init(state: .working, percent: 40))
+        #expect(f.registry.status(of: session) == .running, "close and quit still see a running session")
+        #expect(f.registry.runningSessionCount() == 2)
+        #expect(ActivityList.tabNote(of: [session], registry: f.registry)?.text == "40 %")
+        #expect(f.registry.attention?.total == 0, "progress is not a notification")
+
+        await f.backend.setAlive([f.sessions[0]])
+        handle.end()
+        #expect(await eventually { f.registry.status(of: session) == .ended })
+        #expect(f.registry.progress(of: session) == nil)
+        f.registry.progressTask?.cancel()
+    }
+
     // MARK: Left, ended, socket-only, unavailable
 
     /// No saved size (an older build's file): left unattached until shown,

@@ -51,7 +51,6 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSMe
         self.settings = settings
         let preferences = settings.preferences
         let navigation = SettingsNavigation(tab: preferences.settingsTab.flatMap(Tab.init(rawValue:)) ?? .general)
-        navigation.onSelectTab = { preferences.settingsTab = $0.rawValue }
         self.navigation = navigation
 
         let sidebar = NSHostingController(rootView: SettingsSidebar(navigation: navigation))
@@ -60,9 +59,30 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSMe
         sidebarItem.minimumThickness = Self.sidebarWidth
         sidebarItem.maximumThickness = Self.sidebarWidth
         sidebarItem.canCollapse = false
-        let detail = NSHostingController(rootView: SettingsDetail(
-            navigation: navigation, settings: settings, model: model, hostTools: hostTools, updates: updates))
-        detail.sizingOptions = []
+        // A tab view controller keeps each tab's view, and with it what was
+        // selected or under way there, while another tab is shown.
+        let detail = NSTabViewController()
+        detail.tabStyle = .unspecified
+        detail.transitionOptions = []
+        detail.canPropagateSelectedChildViewControllerTitle = false
+        for tab in Tab.allCases {
+            let root: AnyView = switch tab {
+            case .general:
+                AnyView(GeneralSettingsView(preferences: preferences, updates: updates, navigation: navigation))
+            case .appearance:
+                AnyView(AppearanceSettingsView(settings: settings, model: model, navigation: navigation))
+            case .profiles: AnyView(ProfilesSettingsView(model: model))
+            case .hosts: AnyView(HostsSettingsView(model: model, tools: hostTools))
+            }
+            let hosting = NSHostingController(rootView: root.frame(maxWidth: .infinity, maxHeight: .infinity))
+            hosting.sizingOptions = []
+            detail.addTabViewItem(NSTabViewItem(viewController: hosting))
+        }
+        detail.selectedTabViewItemIndex = Tab.allCases.firstIndex(of: navigation.tab) ?? 0
+        navigation.onSelectTab = { [weak detail] tab in
+            preferences.settingsTab = tab.rawValue
+            detail?.selectedTabViewItemIndex = Tab.allCases.firstIndex(of: tab) ?? 0
+        }
         let split = NSSplitViewController()
         split.addSplitViewItem(sidebarItem)
         split.addSplitViewItem(NSSplitViewItem(viewController: detail))
@@ -104,11 +124,19 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSMe
     private func placeWindow() {
         guard let window else { return }
         if let topLeft = settings.preferences.settingsWindowTopLeft,
-           NSScreen.screens.contains(where: { $0.visibleFrame.insetBy(dx: -1, dy: -1).contains(topLeft) }) {
-            window.setFrameTopLeftPoint(topLeft)
+           let screen = NSScreen.screens.first(where: { $0.visibleFrame.insetBy(dx: -1, dy: -1).contains(topLeft) }) {
+            window.setFrameTopLeftPoint(Self.topLeft(topLeft, size: window.frame.size, in: screen.visibleFrame))
         } else {
             window.center()
         }
+    }
+
+    /// `topLeft` moved as little as keeps a window of `size` wholly in
+    /// `area`: the window cannot be made smaller to reach its far side.
+    static func topLeft(_ topLeft: NSPoint, size: NSSize, in area: NSRect) -> NSPoint {
+        NSPoint(
+            x: max(min(topLeft.x, area.maxX - size.width), area.minX),
+            y: min(max(topLeft.y, area.minY + size.height), area.maxY))
     }
 
     /// ⌘W is bound to File › Close Pane, which only workspace windows
@@ -131,30 +159,5 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSMe
     func windowDidMove(_ notification: Notification) {
         guard let frame = window?.frame else { return }
         settings.preferences.settingsWindowTopLeft = NSPoint(x: frame.minX, y: frame.maxY)
-    }
-}
-
-/// The selected settings tab.
-private struct SettingsDetail: View {
-    let navigation: SettingsNavigation
-    let settings: AppSettings
-    let model: AppModel
-    let hostTools: HostTools
-    let updates: UpdateSettings
-
-    var body: some View {
-        Group {
-            switch navigation.tab {
-            case .general:
-                GeneralSettingsView(preferences: settings.preferences, updates: updates, navigation: navigation)
-            case .appearance:
-                AppearanceSettingsView(settings: settings, model: model, navigation: navigation)
-            case .profiles:
-                ProfilesSettingsView(model: model)
-            case .hosts:
-                HostsSettingsView(model: model, tools: hostTools)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

@@ -26,10 +26,10 @@ public struct FuzzyMatch: Sendable, Hashable {
     /// The best match of `query` in `text`, or `nil` when a character is
     /// missing. An empty query matches everything with a score of 0.
     public static func match(_ query: String, in text: String) -> FuzzyMatch? {
-        let needle = folded(query)
+        let needle = query.prefix(maximumQuery).map(folded)
         guard !needle.isEmpty else { return FuzzyMatch(score: 0, offsets: []) }
-        let original = Array(text)
-        let hay = original.map { folded(String($0)).first ?? $0 }
+        let original = Array(text.prefix(maximumText))
+        let hay = original.map(folded)
         guard needle.count <= hay.count else { return nil }
 
         // best[i][j]: the best score of matching needle[...i] with its last
@@ -68,8 +68,15 @@ public struct FuzzyMatch: Sendable, Hashable {
         return FuzzyMatch(score: score, offsets: offsets.reversed())
     }
 
-    private static func folded(_ text: String) -> [Character] {
-        Array(text.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil))
+    /// The time taken grows with the square of the text, and a terminal
+    /// program can set a title of any length: only this much is searched.
+    private static let maximumText = 200
+    private static let maximumQuery = 64
+
+    /// One character for one, so that offsets stay those of the text.
+    private static func folded(_ character: Character) -> Character {
+        String(character)
+            .folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil).first ?? character
     }
 
     /// Whether the character at `index` begins a word: the first one, one

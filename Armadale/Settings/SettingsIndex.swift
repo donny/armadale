@@ -11,7 +11,7 @@ enum SettingsAnchor: Hashable, Sendable {
 struct SettingsEntry: Identifiable, Hashable, Sendable {
     typealias Tab = SettingsWindowController.Tab
 
-    /// As its control is labelled.
+    /// A short name for it; its control may be labelled at more length.
     let title: String
     let tab: Tab
     var anchor: SettingsAnchor?
@@ -177,14 +177,17 @@ struct SettingsSidebar: View {
 /// Scrolls a settings tab to ``SettingsNavigation/target``.
 struct SettingsScroll: ViewModifier {
     let navigation: SettingsNavigation?
+    /// The tab this is in: the others keep their views too.
+    let tab: SettingsWindowController.Tab
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
         ScrollViewReader { proxy in
             content.onChange(of: navigation?.target, initial: true) { _, target in
-                guard let target else { return }
+                guard let target, navigation?.tab == tab else { return }
                 // After the tab, if it was just switched to, is laid out.
                 Task { @MainActor in
-                    withAnimation { proxy.scrollTo(target, anchor: .top) }
+                    withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(target, anchor: .top) }
                     navigation?.target = nil
                 }
             }

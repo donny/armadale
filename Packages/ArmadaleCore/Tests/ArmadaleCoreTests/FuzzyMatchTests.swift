@@ -7,6 +7,19 @@ struct FuzzyMatchTests {
         FuzzyRanking.rank(query, in: titles.map { ($0, []) }).map { titles[$0.index] }
     }
 
+    @Test func everyCharacterFindsItself() {
+        #expect(FuzzyMatch.match("straße", in: "Straße")?.offsets == [0, 1, 2, 3, 4, 5])
+        #expect(FuzzyMatch.match("ÉTÉ", in: "été") != nil)
+    }
+
+    /// A program can set a title of any length.
+    @Test func onlyTheStartOfAVeryLongTextIsSearched() {
+        let long = String(repeating: "a", count: 200_000) + "z"
+        #expect(FuzzyMatch.match("aa", in: long) != nil)
+        #expect(FuzzyMatch.match("z", in: long) == nil)
+        #expect(FuzzyMatch.match(long, in: long) != nil)
+    }
+
     @Test func everyCharacterMustAppearInOrder() {
         #expect(FuzzyMatch.match("split", in: "Split Right")?.offsets == [0, 1, 2, 3, 4])
         #expect(FuzzyMatch.match("sr", in: "Split Right")?.offsets == [0, 6])

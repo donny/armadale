@@ -77,8 +77,8 @@ extension AppDelegate {
     /// command palette or the Activity popover was opened over (they are
     /// its child windows); else `window` itself.
     static func sheetOwner(of window: NSWindow) -> NSWindow {
-        var owner = window.parent ?? window
-        while let parent = owner.sheetParent { owner = parent }
+        var owner = window
+        while let parent = owner.sheetParent ?? owner.parent { owner = parent }
         return owner
     }
 

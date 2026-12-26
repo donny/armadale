@@ -148,7 +148,8 @@ final class AttentionCenter {
         AttentionFocus(isAppActive: isAppActive, focusedSessionID: keyWorkspaceID.flatMap { model.focusedSessionID(in: $0) })
     }
 
-    /// What a session said when it last asked for attention, and when.
+    /// What a session last said when it asked for attention, and since when
+    /// it has been asking.
     struct Note: Equatable {
         var text: String
         var date: Date
@@ -163,9 +164,14 @@ final class AttentionCenter {
 
     private static func text(of signal: AttentionSignal) -> String {
         guard case .notification(let title, let body) = signal else { return "Rang the bell" }
-        let said = [title, body].map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
-        return said.isEmpty ? "Finished" : said.joined(separator: ": ")
+        // A program's text: of any length, and with any line breaks.
+        let said = [title, body]
+            .map { $0.prefix(maximumNoteLength).split(whereSeparator: \.isWhitespace).joined(separator: " ") }
+            .filter { !$0.isEmpty }
+        return said.isEmpty ? "Finished" : String(said.joined(separator: ": ").prefix(maximumNoteLength))
     }
+
+    static let maximumNoteLength = 300
 
     // MARK: Signals
 
@@ -174,8 +180,15 @@ final class AttentionCenter {
     func signal(_ signal: AttentionSignal, from session: SessionID) {
         guard model.session(session) != nil else { return }
         let before = tracker.total
+        let standing = note(of: session)
         guard tracker.record(signal, from: session, focus: focus) else { return }
-        notes[session] = Note(text: Self.text(of: signal), date: .now)
+        // It has waited since it first asked, and a bell says less than the
+        // text it may follow.
+        if let standing, signal == .bell {
+            notes[session] = standing
+        } else {
+            notes[session] = Note(text: Self.text(of: signal), date: standing?.date ?? .now)
+        }
         if tracker.total != before {
             onBadgeChange(AttentionBadge.label(total: tracker.total))
             if !hasRequestedAuthorization {

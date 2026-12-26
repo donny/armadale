@@ -12,8 +12,7 @@ final class ActivityPopover: NSObject, NSPopoverDelegate {
     init(model: AppModel, registry: SessionRegistry) {
         list = ActivityHostingView(model: model, registry: registry)
         super.init()
-        let controller = NSViewController()
-        controller.view = list
+        let controller = ActivityViewController(list: list)
         popover.contentViewController = controller
         popover.behavior = .transient
         popover.delegate = self
@@ -33,7 +32,7 @@ final class ActivityPopover: NSObject, NSPopoverDelegate {
     /// Under `item`, or at the top right of `window`'s content while the
     /// toolbar is hidden.
     func show(under item: NSToolbarItem?, in window: NSWindow) {
-        list.selection.session = nil
+        list.selection.begin()
         popover.contentSize = list.fittingSize
         if let item, window.toolbar?.isVisible == true {
             popover.show(relativeTo: item)
@@ -48,6 +47,25 @@ final class ActivityPopover: NSObject, NSPopoverDelegate {
     func close() {
         popover.performClose(nil)
     }
+}
+
+/// Takes ⌘W, which closes the list and not the pane behind it. Not the
+/// view's work: a hosting view disables every menu item whose action it
+/// does not know.
+@MainActor
+final class ActivityViewController: NSViewController {
+    private let list: ActivityHostingView
+
+    init(list: ActivityHostingView) {
+        self.list = list
+        super.init(nibName: nil, bundle: nil)
+        view = list
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    @objc func closePane(_ sender: Any?) { list.close() }
 }
 
 /// Takes the arrow keys, Return and Escape for the list.
@@ -90,7 +108,8 @@ final class ActivityHostingView: NSHostingView<ActivityView> {
             selection.session = ActivityList.moved(from: selection.session, by: offset, in: ids)
         case .choose?:
             // Return at once goes to what is first: whatever needs attention.
-            if let session = selection.session ?? ids.first { reveal(session) }
+            let ids = ids
+            if let session = selection.session.flatMap({ ids.contains($0) ? $0 : nil }) ?? ids.first { reveal(session) }
         case .close?:
             close()
         case nil:
