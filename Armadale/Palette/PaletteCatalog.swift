@@ -13,7 +13,10 @@ struct PaletteCatalog {
     var reveal: (SessionID) -> Void = { _ in }
     var showWorkspace: (WorkspaceID) -> Void = { _ in }
     var startFavorite: (FavoriteID) -> Void = { _ in }
-    var showSettings: (SettingsWindowController.Tab) -> Void = { _ in }
+    var showSettings: (SettingsWindowController.Tab, SettingsAnchor?) -> Void = { _, _ in }
+    /// The themes offered, and what choosing one does.
+    var themes: [ThemeEntry] = []
+    var chooseTheme: (ThemeEntry) -> Void = { _ in }
     var performMenuItem: (NSMenuItem) -> Void = { _ in }
 
     func items(menu: NSMenu?) -> [PaletteItem] {
@@ -184,11 +187,22 @@ struct PaletteCatalog {
 
     // MARK: Settings
 
+    /// Settings' tabs, each setting, and the themes.
     func settings() -> [PaletteItem] {
         SettingsWindowController.Tab.allCases.map { tab in
             PaletteItem(
                 id: "settings.\(tab.rawValue)", section: .settings, title: "\(tab.title) Settings",
-                symbol: tab.symbol, keywords: ["Preferences"], perform: { showSettings(tab) })
+                symbol: tab.symbol, keywords: ["Preferences"], perform: { showSettings(tab, nil) })
+        } + SettingsEntry.all.map { entry in
+            PaletteItem(
+                id: "settings.\(entry.id)", section: .settings, title: entry.title,
+                detail: "Settings › \(entry.tab.title)", symbol: entry.tab.symbol, keywords: entry.keywords,
+                perform: { showSettings(entry.tab, entry.anchor) })
+        } + themes.map { theme in
+            PaletteItem(
+                id: "theme.\(theme.id)", section: .settings, title: "Use \(theme.name) Theme",
+                detail: theme.isDark ? "Dark" : "Light", symbol: "paintpalette", keywords: ["colors", "colours"],
+                perform: { chooseTheme(theme) })
         }
     }
 }

@@ -10,6 +10,7 @@ struct AppearanceSettingsView: View {
     let settings: AppSettings
     /// Where panes keep their own theme; removing a theme clears it there.
     var model: AppModel?
+    var navigation: SettingsNavigation?
     @Bindable private var preferences: Preferences
     private let themes: ThemeCatalog
     @State private var families = FontChoice.monospacedFamilies()
@@ -20,16 +21,61 @@ struct AppearanceSettingsView: View {
     /// Follows the system's light / dark appearance (the window's).
     @Environment(\.colorScheme) private var colorScheme
 
-    init(settings: AppSettings, model: AppModel? = nil) {
+    /// Which of the two themes the browser chooses; the one in use until
+    /// the user picks the other.
+    @State private var editedIsDark: Bool?
+    /// The theme under the pointer, which the sample shows meanwhile.
+    @State private var hoveredTheme: ThemeEntry?
+
+    init(settings: AppSettings, model: AppModel? = nil, navigation: SettingsNavigation? = nil) {
         self.settings = settings
         self.model = model
+        self.navigation = navigation
         self.preferences = settings.preferences
         self.themes = settings.themes
     }
 
     var body: some View {
         Form {
-            Section("Font") {
+            Section {
+                Toggle("Use different themes for light and dark appearance", isOn: $preferences.followsSystemAppearance)
+                if preferences.followsSystemAppearance {
+                    Picker("Choose for", selection: Binding { isEditingDark } set: { editedIsDark = $0 }) {
+                        Text("Light appearance").tag(false)
+                        Text("Dark appearance").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                }
+                ThemePreview(appearance: previewAppearance)
+                    .listRowInsets(EdgeInsets(top: 8, leading: 10, bottom: 8, trailing: 10))
+                ThemeBrowser(
+                    themes: themes.all, selectedID: selectedTheme.id, isDark: isEditingDark,
+                    choose: { preferences.setTheme($0.id, isDark: isEditingDark) },
+                    hover: { hoveredTheme = $0 }, remove: removeTheme)
+                    .padding(.vertical, 4)
+            } header: {
+                Text("Theme").id(SettingsAnchor.theme)
+            } footer: {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Import a Ghostty theme file to add it to the list. Imported themes are kept in Armadale’s themes folder.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    if !themes.userThemes.isEmpty {
+                        Menu("Remove") {
+                            ForEach(themes.userThemes) { entry in
+                                Button(entry.name) { removeTheme(entry) }
+                            }
+                        }
+                        .menuStyle(.button)
+                        .fixedSize()
+                        .help("Remove an imported theme")
+                    }
+                    Button("Import Ghostty Theme…", action: importTheme)
+                }
+            }
+
+            Section {
                 LabeledContent("Font") {
                     HStack {
                         Picker("Font", selection: $preferences.fontName) {
@@ -57,41 +103,11 @@ struct AppearanceSettingsView: View {
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
+            } header: {
+                Text("Font").id(SettingsAnchor.font)
             }
 
             Section {
-                Toggle("Use different themes for light and dark appearance", isOn: $preferences.followsSystemAppearance)
-                if preferences.followsSystemAppearance {
-                    themePicker("Light appearance", selection: $preferences.lightThemeID, isDark: false)
-                    themePicker("Dark appearance", selection: $preferences.darkThemeID, isDark: true)
-                } else {
-                    themePicker("Theme", selection: $preferences.themeID, isDark: true)
-                }
-                ThemePreview(appearance: settings.terminalAppearance(isDark: previewIsDark))
-                    .listRowInsets(EdgeInsets(top: 8, leading: 10, bottom: 8, trailing: 10))
-            } header: {
-                Text("Theme")
-            } footer: {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("Import a Ghostty theme file to add it to the list. Imported themes are kept in Armadale’s themes folder.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    if !themes.userThemes.isEmpty {
-                        Menu("Remove") {
-                            ForEach(themes.userThemes) { entry in
-                                Button(entry.name) { removeTheme(entry) }
-                            }
-                        }
-                        .menuStyle(.button)
-                        .fixedSize()
-                        .help("Remove an imported theme")
-                    }
-                    Button("Import Ghostty Theme…", action: importTheme)
-                }
-            }
-
-            Section("Cursor") {
                 Picker("Shape", selection: $preferences.cursorShape) {
                     Text("Block").tag(TerminalCursorStyle.Shape.block)
                     Text("Underline").tag(TerminalCursorStyle.Shape.underline)
@@ -99,6 +115,8 @@ struct AppearanceSettingsView: View {
                 }
                 .pickerStyle(.segmented)
                 Toggle("Blink", isOn: $preferences.cursorBlinks)
+            } header: {
+                Text("Cursor").id(SettingsAnchor.cursor)
             }
 
             Section {
@@ -108,7 +126,7 @@ struct AppearanceSettingsView: View {
                     }
                 }
             } header: {
-                Text("Renderer")
+                Text("Renderer").id(SettingsAnchor.renderer)
             } footer: {
                 Text("New panes use the chosen renderer. Open panes switch the next time they attach to their session: after Respawn or Reconnect, or when Armadale next starts.")
                     .font(.callout)
@@ -116,6 +134,7 @@ struct AppearanceSettingsView: View {
             }
         }
         .formStyle(.grouped)
+        .modifier(SettingsScroll(navigation: navigation))
         .alert(importReport?.title ?? "", isPresented: importReportShown, presenting: importReport) { _ in
             Button("OK") {}
         } message: { report in
@@ -153,33 +172,26 @@ struct AppearanceSettingsView: View {
 
     // MARK: Theme
 
-    /// The preview shows the theme for the current system appearance.
-    private var previewIsDark: Bool {
+    /// Whether the theme being chosen is the dark one. With one theme for
+    /// both appearances the dark default stands in for a missing one.
+    private var isEditingDark: Bool {
         guard preferences.followsSystemAppearance else { return true }
-        return colorScheme == .dark
+        return editedIsDark ?? (colorScheme == .dark)
     }
 
-    /// A picker over every theme. A selection naming a theme that no longer
-    /// exists shows (and is) the default.
-    private func themePicker(_ title: String, selection: Binding<String>, isDark: Bool) -> some View {
-        let fallback = isDark ? ThemeCatalog.defaultDarkID : ThemeCatalog.defaultLightID
-        let binding = Binding {
-            themes.entry(id: selection.wrappedValue)?.id ?? fallback
-        } set: { selection.wrappedValue = $0 }
-        return Picker(title, selection: binding) {
-            Section("Built-in") {
-                ForEach(ThemeCatalog.builtIns) { entry in
-                    Text(entry.name).tag(entry.id)
-                }
-            }
-            if !themes.userThemes.isEmpty {
-                Section("Imported") {
-                    ForEach(themes.userThemes) { entry in
-                        Text(entry.name).tag(entry.id)
-                    }
-                }
-            }
-        }
+    /// The theme in use for that appearance (the default for one that no
+    /// longer exists).
+    private var selectedTheme: ThemeEntry {
+        themes.entry(id: preferences.themeID(isDark: isEditingDark))
+            ?? ThemeCatalog.builtIns.first {
+                $0.id == (isEditingDark ? ThemeCatalog.defaultDarkID : ThemeCatalog.defaultLightID)
+            }!
+    }
+
+    private var previewAppearance: TerminalAppearance {
+        var appearance = settings.terminalAppearance(isDark: isEditingDark)
+        if let hoveredTheme { appearance.theme = hoveredTheme.theme }
+        return appearance
     }
 
     private func importTheme() {
@@ -293,9 +305,7 @@ private struct ThemePreview: View {
         NSFont(name: appearance.fontName, size: 12) ?? .monospacedSystemFont(ofSize: 12, weight: .regular)
     }
 
-    private func color(_ c: TerminalColor) -> Color {
-        Color(.sRGB, red: Double(c.red) / 255, green: Double(c.green) / 255, blue: Double(c.blue) / 255)
-    }
+    private func color(_ c: TerminalColor) -> Color { Color(terminal: c) }
 }
 
 /// A font in the font popup: a monospaced family's regular face.

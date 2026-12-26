@@ -209,6 +209,12 @@ final class Preferences {
         return isDark ? darkThemeID : lightThemeID
     }
 
+    /// Uses `id` where ``themeID(isDark:)`` is read.
+    func setTheme(_ id: String, isDark: Bool) {
+        guard followsSystemAppearance else { return themeID = id }
+        if isDark { darkThemeID = id } else { lightThemeID = id }
+    }
+
     /// Everything the terminal appearance depends on, for observing.
     var appearanceInputs: AppearanceInputs {
         AppearanceInputs(

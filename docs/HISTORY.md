@@ -3636,6 +3636,24 @@ Both were under "Found and not fixed" in HANDOFF, and are gone from it.
   the proposal is now made unique as a blank one is; any other typed name
   is still kept as typed. Tested.
 
+## December 25, 2026: a theme browser, and Settings with a search
+
+- **What it is.** Settings has a sidebar with a search field in place of
+  the toolbar of tabs; a result opens its tab at the setting. Themes are
+  picked from cards in their own colours instead of a popup. The command
+  palette lists each setting and "Use <theme> Theme" (DESIGN section 8).
+- **Choices.** The toolbar of tabs (`NSTabViewController`) has no room for
+  a search field beside four tabs, and a list of results needs a column.
+  All tabs now share one size, so the window no longer resizes between
+  them. The index of settings is a table by hand: SwiftUI has no way to
+  list a form's controls.
+- **Checked.** 4 new tests. Live on a test build in light and dark, by
+  drawing the app's own views: typing "render" and "theme" and Return
+  scrolling there, and a click on Nord's card changing the setting and the
+  open panes.
+- **Not checked:** the filter field with many imported themes, VoiceOver,
+  and the sidebar's real colours (as in the visual pass above).
+
 ---
 
 # Part 2: the history of each design section
