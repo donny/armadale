@@ -3552,6 +3552,30 @@ synthetic keystroke or click, and no screenshot.
   sessions running between Developer ID builds, and Sparkle's question
   at the second launch (the owner's settings already hold its answer).
 
+## December 25, 2026: a command palette
+
+The first of a round on ease of use and looks that the owner asked for,
+with Rex and Tecolot as references for ideas and quality, not for their
+designs. Built on the branch `claude/project-thread-1wb5d0`.
+
+- **What it is.** ⇧⌘P opens a search over sessions, places, favorites,
+  the menu bar's commands and Settings (DESIGN section 8, "Command
+  palette"). ⇧⌘P was free in section 9's table.
+- **Choices.** The commands are read from the menu bar rather than
+  listed a second time, as Help › Keyboard Shortcuts does. The panel is
+  a child window rather than a view in the workspace window, so it also
+  opens over Settings and with no window.
+- **Checked.** 14 new tests. Live on a test build with its own state
+  directory and bundle identifier: opened with ⇧⌘P, typed "split", moved
+  with ↓, ran Split Right with Return, opened again and closed with
+  Escape, after which the workspace window was key. Two faults were
+  found that way and fixed: the row under a resting pointer was
+  selected on opening, and Split Down came before Split Right because
+  its title is one letter shorter.
+- **Not seen:** the glass itself. Screen Recording was not granted, so
+  the test build drew its own views to a file, which shows layout and
+  text but no material, blur or tint. VoiceOver was not run.
+
 ---
 
 # Part 2: the history of each design section
@@ -5665,6 +5689,9 @@ Return is Start. No menu item was added or rebound.
 ⌃⌘A. It is free in this table, in Ghostty's macOS defaults (checked
 against `src/config/Config.zig`: Ghostty binds ⌃⌘ only with arrows, `=`,
 `f`, `[`, `]` and ⇧⌃⌘J) and in macOS's own shortcuts.
+
+**December 25, 2026: ⇧⌘P.** View › Command Palette… was added (section 8,
+"Command palette").
 
 ---
 

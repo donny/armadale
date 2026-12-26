@@ -2944,6 +2944,44 @@ WorkspaceWindowController (NSWindowController, one per open workspace;
     A font picked in the font panel that is not fixed-pitch
     is refused with a message.
 
+### Command palette
+
+View › Command Palette… (⇧⌘P) finds anything by typing: sessions, tabs,
+tab groups, workspaces, favorites, the menu bar's commands and the
+Settings tabs. Everything in it can be reached some other way too.
+
+- **The panel** (`PalettePanel`) is a clear, borderless child panel of
+  the window it was opened over, holding a glass card (`PaletteView`):
+  a search field over a list. It takes the keyboard and closes when it
+  loses it (a click elsewhere, another app), on Escape and on a second
+  ⇧⌘P; the window under it then has the keyboard as before. While it is
+  open the pane under it still counts as looked at (section 10). It does
+  not open while a sheet is up.
+- **Keys**, taken before the field sees them: ↑/↓ and ⌃P/⌃N move the
+  selection, going round at the ends; Page Up/Down move by eight; Return
+  runs the row. An input method that is composing keeps its keys. A
+  pointer selects a row only when it moves, not when the list scrolls
+  under it.
+- **With nothing typed** it lists the last five choices, then every
+  session with its status glyph, workspaces, favorites and commands.
+  Tabs, tab groups and Settings are found by typing.
+- **Searching** (`FuzzyRanking` in `ArmadaleCore`): the letters of each
+  word typed must appear in order in the title or in one of the details
+  (the place, the menu, the profile, the host, the directory, and a few
+  other names people know a command by). Runs of letters and starts of
+  words score higher, a title counts more than a detail, and hits far
+  below the best one are dropped. Matched letters are bold.
+- **The commands** (`PaletteCatalog`) are Armadale's own items of the
+  menu bar that are enabled for the window in front, with their
+  shortcuts, so palette and menus cannot disagree. Left out: Edit's text
+  commands, whose target is whatever has the keyboard, and hidden items.
+  A session is listed once; its tab only when it has a title of its own,
+  several panes or no session.
+- **Start a Favorite** starts it in the focused pane when that is empty,
+  else in a new tab. A favorite that cannot start is not listed.
+- The recent choices are identifiers in the preferences
+  (`paletteRecents`).
+
 ### New sessions: the chooser, the dialog and favorites
 
 A new pane never starts a local shell by itself. It asks.
@@ -4083,6 +4121,7 @@ bindings are marked ✱.
 | ⌘C / ⌘V | Copy / paste |
 | ⌃⌘S ✱ | Toggle sidebar |
 | ⌃⌘A ✱ | Next pane needing attention |
+| ⇧⌘P ✱ | Command palette |
 | ⌘, | Settings |
 
 Rebinding is out of scope for v1; the table is shown read‑only under
@@ -4380,6 +4419,9 @@ armadale/
 │   │                                the window's sidebar is showing), InlineRename,
 │   │                                ContentViewController (+ PaneContainerView),
 │   │                                FullScreenSerializer, WindowGeometry (saved frames and screens)
+│   ├── Palette/                     PaletteItem, PaletteCatalog (what the command palette lists),
+│   │                                PaletteModel (query, rows, selection), PaletteView, PalettePanel;
+│   │                                opened by AppDelegate+Palette
 │   ├── Sidebar/                     SidebarView (SwiftUI)
 │   ├── Tabs/                        TabBarView, StatusGlyph (+ RecordingDot), HostBadge (SwiftUI)
 │   ├── Panes/                       SplitTreeView, PaneView, SessionPlaceholderView,

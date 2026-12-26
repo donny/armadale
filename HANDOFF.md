@@ -90,6 +90,9 @@ under it, their commits:
   pristine copy of the released 0.1.2, through the real feed, installed
   at a quit; the result was the released build, byte for byte
   (`docs/HISTORY.md`, "the update from 0.1.2 to 0.1.3, checked live").
+- December 25, 2026, on the branch `claude/project-thread-1wb5d0`, not
+  on `main`: a round on ease of use and looks (`docs/HISTORY.md`, from
+  "a command palette" on). The command palette, ⇧⌘P.
 
 ## Next
 

@@ -280,6 +280,23 @@ final class WorkspaceActions {
         return session
     }
 
+    /// The command palette's Start a Favorite: in the focused pane if it is
+    /// empty, else in a new tab. Nothing is made for a favorite that cannot
+    /// start.
+    @discardableResult
+    func startFavorite(_ id: FavoriteID) -> SessionID? {
+        guard let favorite = model.favorite(id), model.favoriteProblem(favorite) == nil else { return nil }
+        if let pane = focusedEmptyPane { return startFavorite(id, in: pane) }
+        newTab()
+        return focusedEmptyPane.flatMap { startFavorite(id, in: $0) }
+    }
+
+    private var focusedEmptyPane: PaneID? {
+        guard let pane = model.selectedTab(in: workspaceID)?.focusedPaneID, model.pane(pane)?.isEmpty == true
+        else { return nil }
+        return pane
+    }
+
     /// The favorite's Remove in the chooser: no question (a favorite is
     /// only a recipe; sessions started from it are unaffected).
     func removeFavorite(_ id: FavoriteID) {
