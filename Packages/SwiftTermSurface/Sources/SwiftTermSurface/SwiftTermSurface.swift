@@ -254,6 +254,13 @@ public final class SwiftTermSurface: TerminalSurface {
     /// passively and hop to the main actor.
     private func observeNotifications() {
         oscObservation = terminalView.observeOscEvents { [weak self] event in
+            if event.code == 9, let report = TerminalProgress.report(fromOSC9: event.payload) {
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
+                    self.delegate?.surface(self, didReportProgress: report)
+                }
+                return
+            }
             guard let notification = Self.notification(from: event.code, payload: event.payload) else { return }
             Task { @MainActor [weak self] in
                 guard let self else { return }

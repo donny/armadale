@@ -92,7 +92,8 @@ under it, their commits:
   (`docs/HISTORY.md`, "the update from 0.1.2 to 0.1.3, checked live").
 - December 25, 2026, on the branch `claude/project-thread-1wb5d0`, not
   on `main`: a round on ease of use and looks (`docs/HISTORY.md`, from
-  "a command palette" on). The command palette, ⇧⌘P.
+  "a command palette" on). The command palette, ⇧⌘P;
+  the Activity list, ⌥⌘A, with working as a status.
 
 ## Next
 

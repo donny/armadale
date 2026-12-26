@@ -148,6 +148,25 @@ final class AttentionCenter {
         AttentionFocus(isAppActive: isAppActive, focusedSessionID: keyWorkspaceID.flatMap { model.focusedSessionID(in: $0) })
     }
 
+    /// What a session said when it last asked for attention, and when.
+    struct Note: Equatable {
+        var text: String
+        var date: Date
+    }
+
+    private var notes: [SessionID: Note] = [:]
+
+    /// `session`'s note while it needs attention.
+    func note(of session: SessionID) -> Note? {
+        tracker.needsAttention(session) ? notes[session] : nil
+    }
+
+    private static func text(of signal: AttentionSignal) -> String {
+        guard case .notification(let title, let body) = signal else { return "Rang the bell" }
+        let said = [title, body].map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        return said.isEmpty ? "Finished" : said.joined(separator: ": ")
+    }
+
     // MARK: Signals
 
     /// A session's program rang the bell or posted a notification.
@@ -156,6 +175,7 @@ final class AttentionCenter {
         guard model.session(session) != nil else { return }
         let before = tracker.total
         guard tracker.record(signal, from: session, focus: focus) else { return }
+        notes[session] = Note(text: Self.text(of: signal), date: .now)
         if tracker.total != before {
             onBadgeChange(AttentionBadge.label(total: tracker.total))
             if !hasRequestedAuthorization {
@@ -204,6 +224,7 @@ final class AttentionCenter {
     /// Sessions that left the model (``AppModel/onSessionsRemoved``).
     func forget(_ sessions: Set<SessionID>) {
         policy.forget(sessionsNotIn: Set(model.sessions.map(\.id)))
+        for id in sessions { notes[id] = nil }
         let gone = sessions.filter { tracker.needsAttention($0) }
         guard !gone.isEmpty else { return }
         for id in gone { tracker.clear(id) }

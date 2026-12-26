@@ -66,6 +66,10 @@ final class CountingSurface: TerminalSurface, TerminalSurfaceDelegate {
         delegate?.surface(self, didReceiveNotification: title, body: body)
     }
 
+    func surface(_ surface: any TerminalSurface, didReportProgress report: TerminalProgress.Report) {
+        delegate?.surface(self, didReportProgress: report)
+    }
+
     func surface(_ surface: any TerminalSurface, didActivateLink link: String) {
         delegate?.surface(self, didActivateLink: link)
     }

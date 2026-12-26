@@ -3576,6 +3576,30 @@ designs. Built on the branch `claude/project-thread-1wb5d0`.
   the test build drew its own views to a file, which shows layout and
   text but no material, blur or tint. VoiceOver was not run.
 
+## December 25, 2026: the Activity list, and working as a status
+
+- **What it is.** ⌥⌘A or a bell in the toolbar lists every session by
+  what it needs (DESIGN section 8, "Activity"). The toolbar also gained
+  a Search button for the command palette. A session whose program
+  reports progress with OSC 9;4 is *working*: a blue mark in the tab
+  bar, the sidebar and the pane header, below attention and above
+  running (DESIGN section 1; section 10, "Progress").
+- **Choices.** Working rests on OSC 9;4 alone. Guessing from output
+  would call a chatty server busy and a thinking agent idle.
+- **The shortcut.** ⌘. was proposed; it is macOS's Cancel in every alert
+  and sheet. ⇧⌘A was built first and did nothing in the running app:
+  Terminal's service "Search man Page Index in Terminal" has it by
+  default, and the Services menu is asked before View. So ⌥⌘A, beside
+  ⌃⌘A for the next pane needing attention.
+- **Checked.** 10 new tests. Live on a test build with demo programs
+  that report progress and ask for approval: the badge, the groups, the
+  notification's text, the percentages, ⌥⌘A, ↓ and Return to a pane in
+  another split. Found that way and fixed: the popover did not take its
+  content's size.
+- **Not checked:** a real Claude Code or Codex reporting progress, the
+  popover in full screen, VoiceOver, and the look of the glass (Screen
+  Recording was not granted).
+
 ---
 
 # Part 2: the history of each design section
@@ -5690,8 +5714,9 @@ Return is Start. No menu item was added or rebound.
 against `src/config/Config.zig`: Ghostty binds ⌃⌘ only with arrows, `=`,
 `f`, `[`, `]` and ⇧⌃⌘J) and in macOS's own shortcuts.
 
-**December 25, 2026: ⇧⌘P.** View › Command Palette… was added (section 8,
-"Command palette").
+**December 25, 2026: ⇧⌘P and ⌥⌘A.** View › Command Palette… and View ›
+Activity were added (section 8). ⇧⌘A is taken in the Services menu by
+default (`NSServices` in Terminal's Info.plist), as is ⇧⌘M.
 
 ---
 

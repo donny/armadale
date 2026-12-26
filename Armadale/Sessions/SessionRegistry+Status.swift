@@ -47,10 +47,12 @@ extension SessionRegistry {
         SessionStatus.summary(of: sessionIDs.map { status(of: $0) })
     }
 
-    /// What a session's glyph shows: its status, or attention
-    /// (``SessionStatus/withAttention(_:)``).
+    /// What a session's glyph shows: its status, working while its program
+    /// says so, or attention (``SessionStatus/withAttention(_:)``).
     func glyphStatus(of sessionID: SessionID) -> SessionStatus {
-        status(of: sessionID).withAttention(attention?.needsAttention(sessionID) ?? false)
+        let status = status(of: sessionID)
+        let isWorking = status == .running && progressStates[sessionID] == .working
+        return (isWorking ? .working : status).withAttention(attention?.needsAttention(sessionID) ?? false)
     }
 
     /// The glyph of several sessions (a tab's panes), by

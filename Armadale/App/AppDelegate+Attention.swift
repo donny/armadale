@@ -74,9 +74,10 @@ extension AppDelegate {
     }
 
     /// The window a sheet (or a sheet of a sheet) is attached to, or the
-    /// command palette was opened over; else `window` itself.
+    /// command palette or the Activity popover was opened over (they are
+    /// its child windows); else `window` itself.
     static func sheetOwner(of window: NSWindow) -> NSWindow {
-        var owner = (window as? PalettePanel)?.parent ?? window
+        var owner = window.parent ?? window
         while let parent = owner.sheetParent { owner = parent }
         return owner
     }

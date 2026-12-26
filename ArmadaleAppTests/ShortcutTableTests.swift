@@ -44,6 +44,7 @@ struct ShortcutTableTests {
         #expect(shortcut("Redo") == "⇧⌘Z")
         #expect(shortcut("Next Pane Needing Attention") == "⌃⌘A")
         #expect(shortcut("Command Palette…") == "⇧⌘P")
+        #expect(shortcut("Activity") == "⌥⌘A")
     }
 
     /// The eighteen numbered commands are out of the Window menu but keep

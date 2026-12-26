@@ -3,6 +3,9 @@ enum SessionStatus: Sendable, Hashable {
     /// Its process is alive (attached, or alive in the backend but not
     /// shown yet).
     case running
+    /// Running, and its program says it is working (``TerminalProgress``,
+    /// DESIGN §10). Only ever shown, as ``attention`` is.
+    case working
     /// Not started yet, connecting, or restored and not yet confirmed alive
     /// or gone by the launch probe.
     case pending
@@ -18,9 +21,9 @@ enum SessionStatus: Sendable, Hashable {
     case attention
 
     /// Precedence, most important first (DESIGN §1): a problem, then
-    /// attention, then running, then pending; ended only if every one has
+    /// attention, then working, running and pending; ended only if every one has
     /// ended.
-    static let precedence: [SessionStatus] = [.disconnected, .unavailable, .attention, .running, .pending, .ended]
+    static let precedence: [SessionStatus] = [.disconnected, .unavailable, .attention, .working, .running, .pending, .ended]
 
     /// The summary of several sessions (a tab's panes): the most important
     /// status any of them has (``precedence``).
@@ -37,7 +40,7 @@ enum SessionStatus: Sendable, Hashable {
         guard needsAttention else { return self }
         switch self {
         case .disconnected, .unavailable: return self
-        case .running, .pending, .ended, .attention: return .attention
+        case .running, .working, .pending, .ended, .attention: return .attention
         }
     }
 }
@@ -72,7 +75,7 @@ struct CloseRisk: Equatable, Sendable {
     /// counts as a running session (``QuitDecision``).
     static func mayBeRunning(_ item: Item) -> Bool {
         switch item.status {
-        case .running, .disconnected, .attention: true
+        case .running, .working, .disconnected, .attention: true
         case .pending: item.mayExist || item.isRunning
         case .ended, .unavailable: item.isRunning
         }

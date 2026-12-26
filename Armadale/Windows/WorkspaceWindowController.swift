@@ -103,6 +103,11 @@ final class WorkspaceWindowController: NSWindowController, NSWindowDelegate, NST
     /// reported flag stays true until the entry starts.
     private var isFullScreenEntryPending = false
 
+    private lazy var activityPopover = ActivityPopover(model: model, registry: registry)
+    private var activityItem: NSToolbarItem?
+    /// Keeps the Activity button's badge at the number needing attention.
+    private var badgeTask: Task<Void, Never>?
+
     private static let defaultSize = NSSize(width: 1100, height: 700)
     private static let defaultSidebarWidth: CGFloat = 240
     /// ⌃⌘ arrow moves a divider by this share of its split.
@@ -195,6 +200,7 @@ final class WorkspaceWindowController: NSWindowController, NSWindowDelegate, NST
 
     isolated deinit {
         titleTask?.cancel()
+        badgeTask?.cancel()
         stateTask?.cancel()
         if let splitObserver { NotificationCenter.default.removeObserver(splitObserver) }
         #if DEBUG
@@ -557,6 +563,14 @@ final class WorkspaceWindowController: NSWindowController, NSWindowDelegate, NST
         content.focusedPaneView?.controller.clearScreen()
     }
 
+    /// View › Activity (⌥⌘A) and its toolbar button: opens the list of
+    /// every session, or closes it.
+    @objc func showActivity(_ sender: Any?) {
+        if activityPopover.isShown { return activityPopover.close() }
+        guard let window, window.attachedSheet == nil else { return }
+        activityPopover.show(under: activityItem, in: window)
+    }
+
     /// Workspace › Respawn All Ended (⌥⌘R): every ended pane in this
     /// window's workspace, shown or not.
     @objc func respawnAllEnded(_ sender: Any?) {
@@ -606,6 +620,8 @@ final class WorkspaceWindowController: NSWindowController, NSWindowDelegate, NST
         case #selector(togglePaneZoom(_:)):
             menuItem.state = tab?.zoomedPaneID != nil ? .on : .off
             return tab?.layout.isSplit ?? false
+        case #selector(showActivity(_:)):
+            return window?.attachedSheet == nil
         case #selector(respawnAllEnded(_:)):
             return registry.hasEndedSessions(in: workspaceID)
         default:
@@ -835,7 +851,7 @@ final class WorkspaceWindowController: NSWindowController, NSWindowDelegate, NST
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
         // The toggle sits at the trailing end of the sidebar's section, next
         // to the divider, not beside the window's traffic lights.
-        [.flexibleSpace, .toggleSidebar, .sidebarTrackingSeparator, .flexibleSpace]
+        [.flexibleSpace, .toggleSidebar, .sidebarTrackingSeparator, .flexibleSpace, .commandPalette, .activity]
     }
 
     func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
@@ -847,6 +863,41 @@ final class WorkspaceWindowController: NSWindowController, NSWindowDelegate, NST
         itemForItemIdentifier itemIdentifier: NSToolbarItem.Identifier,
         willBeInsertedIntoToolbar flag: Bool
     ) -> NSToolbarItem? {
-        nil // Only system items, which AppKit creates itself.
+        let item = NSToolbarItem(itemIdentifier: itemIdentifier)
+        switch itemIdentifier {
+        case .commandPalette:
+            item.label = "Search"
+            item.toolTip = "Search sessions, tabs and commands (⇧⌘P)"
+            item.image = NSImage(systemSymbolName: "magnifyingglass", accessibilityDescription: "Command Palette")
+            item.action = #selector(AppDelegate.showCommandPalette(_:))
+        case .activity:
+            item.label = "Activity"
+            item.toolTip = "Activity in every workspace (⌥⌘A)"
+            item.image = NSImage(systemSymbolName: "bell", accessibilityDescription: "Activity")
+            item.target = self
+            item.action = #selector(showActivity(_:))
+            activityItem = item
+            observeBadge()
+        default:
+            return nil // A system item, which AppKit creates itself.
+        }
+        item.isBordered = true
+        return item
     }
+
+    private func observeBadge() {
+        guard let attention = registry.attention else { return }
+        badgeTask?.cancel()
+        badgeTask = Task { [weak self] in
+            for await total in Observations({ attention.total }) {
+                guard let item = self?.activityItem else { return }
+                item.badge = total > 0 ? .count(total) : nil
+            }
+        }
+    }
+}
+
+extension NSToolbarItem.Identifier {
+    static let commandPalette = NSToolbarItem.Identifier("armadale.commandPalette")
+    static let activity = NSToolbarItem.Identifier("armadale.activity")
 }
