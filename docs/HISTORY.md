@@ -3743,7 +3743,20 @@ The owner allowed pictures of the test copy's own windows, so the glass,
 the sidebar and the terminals were seen as they are on screen for the
 first time in this work, light and dark. Settings had a line under its
 title that broke off above the lists of Profiles and Hosts; it has none
-now, as System Settings. Terminals in a window that is wholly covered
+now, as System Settings (seen live on both tabs). In dark, everything
+looked right: window, sidebar, tab bar, palette, Activity, Settings.
+
+**Open: the palette and Activity in light.** The Mac was dark, and light
+was forced on the test copy alone (`-NSRequiresAquaSystemAppearance YES`).
+Both then came out a flat mid grey with nothing showing through, and
+their secondary text was hard to read, while the window, the sidebar and
+Settings were right. Activity's background is macOS's own popover and the
+palette's is `glassEffect`, so one cause outside our drawing is likely:
+the forced appearance, or a picture of one window alone. Neither is
+proven; it takes a Mac that is itself in light. `-AppleInterfaceStyle
+Light` as a launch argument changes nothing.
+
+Terminals in a window that is wholly covered
 stand still and catch up when any part of it shows: not a fault.
 
 ---
