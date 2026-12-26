@@ -3082,7 +3082,8 @@ A new pane never starts a local shell by itself. It asks.
   rows are **starters** (`NewSessionChooser.starters`), one for each
   profile, on this Mac and in the directory the dialog would propose:
   started like a favorite, but not saved, so without the drag and the
-  context menu. The first favorite takes their place. Cancel closes the pane through the
+  context menu. A line below them says what the dialog adds: a folder, a
+  host, a favorite. The first favorite takes their place. Cancel closes the pane through the
   normal close path with no confirmation (nothing is running), so when it
   was the tab's only pane the tab, group and workspace cascade as a clean
   exit does (section 4): New Workspace then Cancel closes the new window

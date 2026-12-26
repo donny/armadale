@@ -261,7 +261,7 @@ struct LaunchAttachTests {
         #expect(f.registry.progress(of: session) == .init(state: .working, percent: 40))
         #expect(f.registry.status(of: session) == .running, "close and quit still see a running session")
         #expect(f.registry.runningSessionCount() == 2)
-        #expect(ActivityList.tabNote(of: [session], registry: f.registry)?.text == "40 %")
+        #expect(ActivityList.tabNote(of: [session], registry: f.registry)?.text == "40%")
         #expect(f.registry.attention?.total == 0, "progress is not a notification")
 
         await f.backend.setAlive([f.sessions[0]])
