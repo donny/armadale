@@ -85,7 +85,11 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSMe
         }
         let split = NSSplitViewController()
         split.addSplitViewItem(sidebarItem)
-        split.addSplitViewItem(NSSplitViewItem(viewController: detail))
+        let detailItem = NSSplitViewItem(viewController: detail)
+        // The automatic line spans only what scrolls, so it would stop at
+        // the lists of Profiles and Hosts.
+        detailItem.titlebarSeparatorStyle = .none
+        split.addSplitViewItem(detailItem)
 
         let window = NSWindow(
             contentRect: NSRect(origin: .zero, size: Self.contentSize),
