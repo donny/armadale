@@ -23,6 +23,18 @@ struct FavoriteTests {
             == "Codex on lima-default in /Users/me/x", "a remote path is the host's, never abbreviated")
     }
 
+    @Test func theFormsUntouchedProposalIsMadeUnique() throws {
+        let model = model()
+        let first = model.addFavorite(Favorite(name: "Shell in ~", request: SessionRequest()))
+        let second = model.addFavorite(Favorite(name: "Shell in ~", request: SessionRequest()))
+        #expect(model.favorites.map(\.name) == ["Shell in ~", "Shell in ~ 2"])
+        let before = model.changeCount
+        model.updateFavorite(try #require(model.favorite(first)))
+        model.updateFavorite(try #require(model.favorite(second)))
+        #expect(model.favorites.map(\.name) == ["Shell in ~", "Shell in ~ 2"], "its own name does not count against it")
+        #expect(model.changeCount == before)
+    }
+
     @Test func addingNamesBlankFavoritesUniquely() throws {
         let model = model()
         let before = model.changeCount

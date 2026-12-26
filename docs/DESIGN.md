@@ -370,9 +370,10 @@ What the code names and decides beyond the above:
   and `favoriteProblem(_:)` (host first, then profile); `favoriteProblem`
   adds the host's destination.
 - Favorites: `addFavorite(_ favorite: Favorite) -> FavoriteID` (a taken ID
-  gets a new one; the name is trimmed; a blank one becomes
+  gets a new one; the name is trimmed; a blank one, or
+  the proposal itself, becomes
   `proposedFavoriteName(for:)`, made unique with " 2", " 3"… among the
-  others, while a name the user typed is kept even if another favorite has
+  others, while any other name the user typed is kept even if another favorite has
   it); `updateFavorite` cleans the name the same way; `moveFavorite(_:to:)`
   counts the index after removal, like `moveTabGroup`. `proposedFavoriteName`
   shows the local home as `~` (`~/work`), never abbreviates a remote path,

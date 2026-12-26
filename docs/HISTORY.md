@@ -3623,6 +3623,19 @@ designs. Built on the branch `claude/project-thread-1wb5d0`.
 - **Not checked:** the sidebar's real colours (drawing a view alone does
   not show its vibrancy), Increase Contrast and VoiceOver live.
 
+## December 25, 2026: two favorites fixes
+
+Both were under "Found and not fixed" in HANDOFF, and are gone from it.
+
+- **A favorite's help was read once per text and image in its row.** The
+  row set `.help` before combining its children, so each leaf carried it.
+  It is now on the combined element; read through accessibility on a test
+  build, each row's help is there once. VoiceOver itself was not run.
+- **Two favorites could get the same name** when the form's proposal was
+  left as it was (Save as Favorite… twice from one pane). A name equal to
+  the proposal is now made unique as a blank one is; any other typed name
+  is still kept as typed. Tested.
+
 ---
 
 # Part 2: the history of each design section
