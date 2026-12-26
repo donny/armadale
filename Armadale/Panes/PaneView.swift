@@ -85,6 +85,11 @@ final class PaneView: NSView {
     /// once the old one is freed, so every path that swaps the surface
     /// (``surfaceWasReplaced(_:)``) clears the record first.
     private var appliedAppearance: (surface: ObjectIdentifier, appearance: TerminalAppearance)?
+    /// The theme the pane shows instead of its own while it is highlighted
+    /// in the pane menu; the terminal itself never gets it.
+    private(set) var previewedTheme: TerminalTheme?
+    /// The terminal in ``previewedTheme``, over the terminal.
+    private(set) var terminalPreview: TerminalPreviewView?
 
     /// `rendererID` is the renderer of the surface the controller holds,
     /// `pendingRendererID` that of a replacement it will install at its
@@ -153,6 +158,7 @@ final class PaneView: NSView {
     private func placeTerminal() {
         let terminal = controller.surface.view
         if terminal.superview === self, terminal.frame != terminalFrame { terminal.frame = terminalFrame }
+        terminalPreview?.frame = terminalFrame
     }
 
     /// The renderer changed: the surface is replaced by one from `rendererID`
@@ -186,6 +192,9 @@ final class PaneView: NSView {
             self.pendingRendererID = nil
         }
         appliedAppearance = nil
+        // A preview is of the old terminal.
+        terminalPreview?.removeFromSuperview()
+        (terminalPreview, previewedTheme) = (nil, nil)
         applyAppearance()
         if hadFocus { focusTerminal() }
     }
@@ -267,6 +276,7 @@ final class PaneView: NSView {
                 splitRight: { theme.split(.horizontal) },
                 splitDown: { theme.split(.vertical) },
                 chooseTheme: { theme.choose($0) },
+                previewTheme: { [weak self] in self?.previewTheme($0) },
                 saveAsFavorite: { save?() },
                 record: { record?() },
                 stopRecording: { [weak controller] in controller?.stopRecording() }))
@@ -275,7 +285,8 @@ final class PaneView: NSView {
     /// The card's corners, background and border for the current theme
     /// and focus style.
     private func updateFocusOverlay() {
-        let cardTheme = settings.terminalAppearance(for: effectiveAppearance, paneThemeID: theme.current()).theme
+        let cardTheme = previewedTheme
+            ?? settings.terminalAppearance(for: effectiveAppearance, paneThemeID: theme.current()).theme
         PaneCardStyle.apply(to: self, overlay: focusOverlay, style: focusStyle, theme: cardTheme)
     }
 
@@ -293,6 +304,7 @@ final class PaneView: NSView {
     }
 
     private func applyAppearance() {
+        if let previewedTheme { return showCard(in: previewedTheme) }
         let paneThemeID = theme.current()
         matchAppearance(toPaneTheme: settings.paneTheme(paneThemeID))
         let appearance = settings.terminalAppearance(for: effectiveAppearance, paneThemeID: paneThemeID)
@@ -308,8 +320,64 @@ final class PaneView: NSView {
         // which shows the cursor again: keep it hidden under a placeholder,
         // after the font is applied.
         if placeholder != nil { surface.setCursorVisible(false) }
-        PaneCardStyle.apply(to: self, overlay: focusOverlay, style: focusStyle, theme: appearance.theme)
-        updateHeader(foreground: appearance.theme.foreground)
+        showCard(in: appearance.theme)
+    }
+
+    /// The card around the terminal in `theme`.
+    private func showCard(in theme: TerminalTheme) {
+        PaneCardStyle.apply(to: self, overlay: focusOverlay, style: focusStyle, theme: theme)
+        updateHeader(foreground: theme.foreground)
+    }
+
+    /// Shows how the pane would look with the theme highlighted in its menu:
+    /// a picture of its terminal, taken now, over the live one, and the card
+    /// around it. The terminal is not touched (a theme applied to it would
+    /// replace a palette its program has set).
+    func previewTheme(_ highlight: ThemeHighlight) {
+        guard case .theme(let id) = highlight else { return endThemePreview() }
+        // Not the pane's own appearance, which its present theme may decide.
+        let around = superview?.effectiveAppearance ?? NSApp.effectiveAppearance
+        let wanted = settings.terminalAppearance(for: around, paneThemeID: id)
+        guard wanted.theme != settings.terminalAppearance(for: around, paneThemeID: theme.current()).theme else {
+            return endThemePreview()
+        }
+        let terminal = controller.surface.view
+        let preview = terminalPreview ?? TerminalPreviewView(
+            frame: terminalFrame, factory: settings.surfaces.factory(for: rendererID))
+        if preview.superview == nil { addSubview(preview, positioned: .above, relativeTo: terminal) }
+        terminalPreview = preview
+        fill(preview, with: wanted)
+        previewedTheme = wanted.theme
+        // A placeholder over the terminal follows, as it will if this is chosen.
+        matchAppearance(toPaneTheme: settings.paneTheme(id))
+        applyAppearance()
+    }
+
+    /// Puts the picture into `preview`. While the program is in the middle of
+    /// a frame there is none to take, so then a moment later.
+    private func fill(_ preview: TerminalPreviewView, with appearance: TerminalAppearance) {
+        let capture = controller.surface.screenCapture()
+        preview.show(capture, appearance: appearance, scale: window?.backingScaleFactor ?? 2)
+        guard capture == nil else { return }
+        Task { [weak self, weak preview] in
+            try? await Task.sleep(for: .milliseconds(20))
+            guard let self, let preview, preview === terminalPreview, previewedTheme == appearance.theme else { return }
+            fill(preview, with: appearance)
+        }
+    }
+
+    private func endThemePreview() {
+        guard let previewed = previewedTheme, let preview = terminalPreview else { return }
+        previewedTheme = nil
+        terminalPreview = nil
+        applyAppearance()
+        guard appliedAppearance?.appearance.theme == previewed else { return preview.removeFromSuperview() }
+        // Chosen: the terminal redraws in it on its next frame. Until then
+        // the picture of the same thing hides the old colours.
+        Task {
+            try? await Task.sleep(for: .milliseconds(100))
+            preview.removeFromSuperview()
+        }
     }
 
     /// Shows ``headerContent`` in the theme's foreground.

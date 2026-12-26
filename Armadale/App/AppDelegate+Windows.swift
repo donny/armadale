@@ -16,6 +16,9 @@ extension AppDelegate {
         guard model.workspace(id) != nil else { return }
         openWindow(for: id, cascadingFrom: NSApp.keyWindow)
         windowControllers[id]?.window?.makeKeyAndOrderFront(nil)
+        // Whoever comes here comes for a pane, also when it is the one
+        // already focused.
+        windowControllers[id]?.leaveOverview()
         NSApp.activate()
     }
 

@@ -90,8 +90,8 @@ under it, their commits:
   pristine copy of the released 0.1.2, through the real feed, installed
   at a quit; the result was the released build, byte for byte
   (`docs/HISTORY.md`, "the update from 0.1.2 to 0.1.3, checked live").
-- December 25, 2026, on the branch `claude/project-thread-1wb5d0`, not
-  on `main`: a round on ease of use and looks (`docs/HISTORY.md`, from
+- December 25, 2026: a round on ease of use and looks, developed on a
+  branch and now on `main` (`docs/HISTORY.md`, from
   "a command palette" on). The command palette, ⇧⌘P;
   the Activity list, ⌥⌘A, with working as a status; a visual pass over
   tabs, panes, sidebar and chooser (its tab text strengths depart from the
@@ -103,6 +103,12 @@ under it, their commits:
   progress from a real Claude Code or Codex, VoiceOver, and the light look of
   the palette's and Activity's glass (with light forced on a dark Mac both
   come out a flat grey; `docs/HISTORY.md`, "the real windows, looked at").
+- December 26, 2026: pictures of panes, and on them theme previews (the
+  pane menu's Theme submenu, the sample in Settings) and the Pane
+  Overview, ⇧⌘\ (`docs/HISTORY.md`, "pictures of panes, theme previews
+  and the Pane Overview"). **Not checked live**, any of it: the preview
+  with a real menu open; the overview's keys, pointer and VoiceOver, the
+  panes drawing again when it closes, and many busy panes at once.
 
 ## Next
 

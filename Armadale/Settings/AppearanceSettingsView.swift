@@ -11,6 +11,8 @@ struct AppearanceSettingsView: View {
     /// Where panes keep their own theme; removing a theme clears it there.
     var model: AppModel?
     var navigation: SettingsNavigation?
+    /// What the pane in front shows, for the sample.
+    var frontPane: @MainActor () -> ScreenCapture?
     @Bindable private var preferences: Preferences
     private let themes: ThemeCatalog
     @State private var families = FontChoice.monospacedFamilies()
@@ -26,8 +28,17 @@ struct AppearanceSettingsView: View {
     @State private var editedIsDark: Bool?
     /// The theme under the pointer, which the sample shows meanwhile.
     @State private var hoveredTheme: ThemeEntry?
+    /// Taken when the settings come up and each time their window comes
+    /// forward, so it holds still while themes are compared.
+    @State private var sample: ScreenCapture?
+    @State private var samplePictures = SamplePictures()
+    @Environment(\.appearsActive) private var appearsActive
 
-    init(settings: AppSettings, model: AppModel? = nil, navigation: SettingsNavigation? = nil) {
+    init(
+        settings: AppSettings, model: AppModel? = nil, navigation: SettingsNavigation? = nil,
+        frontPane: @escaping @MainActor () -> ScreenCapture? = { nil }
+    ) {
+        self.frontPane = frontPane
         self.settings = settings
         self.model = model
         self.navigation = navigation
@@ -46,7 +57,9 @@ struct AppearanceSettingsView: View {
                     }
                     .pickerStyle(.segmented)
                 }
-                ThemePreview(appearance: previewAppearance)
+                ThemeSample(
+                    appearance: previewAppearance, capture: sample,
+                    factory: settings.surfaceFactory, pictures: samplePictures)
                     .listRowInsets(EdgeInsets(top: 8, leading: 10, bottom: 8, trailing: 10))
                 ThemeBrowser(
                     themes: themes.all, selectedID: selectedTheme.id, isDark: isEditingDark,
@@ -139,6 +152,9 @@ struct AppearanceSettingsView: View {
             Button("OK") {}
         } message: { report in
             Text(report.message)
+        }
+        .onChange(of: appearsActive, initial: true) {
+            if appearsActive || sample == nil { sample = frontPane() ?? sample }
         }
         .onDisappear { fontPanel.detach() }
     }
@@ -271,23 +287,65 @@ struct AppearanceSettingsView: View {
     }
 }
 
-/// A sample of the terminal: text in the theme's colours and the 16 ANSI colours.
-private struct ThemePreview: View {
+/// Keeps the terminal the sample is drawn on, which another theme then only
+/// recolours.
+@MainActor
+final class SamplePictures {
+    private var renderer: ScreenImageRenderer?
+    private var factoryID: String?
+
+    /// `capture` in `appearance`, and its size in points.
+    func picture(
+        of capture: ScreenCapture, appearance: TerminalAppearance, factory: SurfaceFactory, scale: CGFloat
+    ) -> (image: CGImage, size: CGSize)? {
+        let renderer = factoryID == factory.id ? renderer ?? ScreenImageRenderer(factory: factory) : ScreenImageRenderer(factory: factory)
+        (self.renderer, factoryID) = (renderer, factory.id)
+        guard let image = renderer.image(of: capture, appearance: appearance, pixelsPerPoint: scale) else { return nil }
+        return (image, renderer.size(of: capture, appearance: appearance))
+    }
+
+    /// How far down a picture `height` high the part `room` high begins that
+    /// has the cursor's row, and one below it, on view. The end of the
+    /// screen's text is there, and the top of a screen is often old.
+    static func offset(cursorRow: Int?, rows: Int, height: CGFloat, room: CGFloat) -> CGFloat {
+        guard let cursorRow, rows > 0, height > room else { return 0 }
+        let bottom = CGFloat(cursorRow + 2) * height / CGFloat(rows)
+        return min(max(bottom - room, 0), height - room)
+    }
+}
+
+/// The large sample: the pane in front, or a line of text when there is
+/// none, and the 16 ANSI colours.
+private struct ThemeSample: View {
     let appearance: TerminalAppearance
+    let capture: ScreenCapture?
+    let factory: SurfaceFactory
+    let pictures: SamplePictures
+    @Environment(\.displayScale) private var displayScale
+
+    private static let height: CGFloat = 200
 
     var body: some View {
         let theme = appearance.theme
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 0) {
-                Text("~/src $ ").foregroundStyle(color(theme.ansi[2]))
-                Text("ls --color").foregroundStyle(color(theme.foreground))
-                Text(" ")
-                Text(" selected ")
-                    .foregroundStyle(color(theme.selectionForeground ?? theme.foreground))
-                    .background(color(theme.selection))
-                Rectangle().fill(color(theme.cursor)).frame(width: 7, height: 14).padding(.leading, 4)
+        VStack(alignment: .leading, spacing: 8) {
+            if let capture, let picture = pictures.picture(
+                of: capture, appearance: appearance, factory: factory, scale: displayScale) {
+                let offset = SamplePictures.offset(
+                    cursorRow: capture.cursorRow, rows: capture.rows, height: picture.size.height, room: Self.height)
+                // An overlay, so that a wide pane is cut off, not the form
+                // widened.
+                Color.clear
+                    .frame(height: min(Self.height, picture.size.height))
+                    .overlay(alignment: .topLeading) {
+                        Image(decorative: picture.image, scale: displayScale)
+                            .resizable()
+                            .frame(width: picture.size.width, height: picture.size.height)
+                            .offset(y: -offset)
+                    }
+                    .clipped()
+            } else {
+                line(theme)
             }
-            .font(Font(font))
             HStack(spacing: 3) {
                 ForEach(Array(theme.ansi.enumerated()), id: \.offset) { _, ansi in
                     RoundedRectangle(cornerRadius: 2)
@@ -300,6 +358,19 @@ private struct ThemePreview: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(color(theme.background), in: RoundedRectangle(cornerRadius: 6))
         .accessibilityHidden(true)
+    }
+
+    private func line(_ theme: TerminalTheme) -> some View {
+        HStack(spacing: 0) {
+            Text("~/src $ ").foregroundStyle(color(theme.ansi[2]))
+            Text("ls --color").foregroundStyle(color(theme.foreground))
+            Text(" ")
+            Text(" selected ")
+                .foregroundStyle(color(theme.selectionForeground ?? theme.foreground))
+                .background(color(theme.selection))
+            Rectangle().fill(color(theme.cursor)).frame(width: 7, height: 14).padding(.leading, 4)
+        }
+        .font(Font(font))
     }
 
     private var font: NSFont {

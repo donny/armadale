@@ -50,6 +50,22 @@ public protocol TerminalSurface: AnyObject {
     /// answers to its own status queries while taking it never reaches the
     /// program.
     func screenSnapshot() -> [UInt8]
+    /// What is on view now, as content rather than pixels, so that it can
+    /// be drawn in any theme (``ScreenImageRenderer``). Taken without
+    /// disturbing the terminal: at any moment, also in the middle of the
+    /// program's output, with nothing scrolled and the program told
+    /// nothing. `nil` when there is nothing to read just now (a program is
+    /// half way through a synchronized frame).
+    func screenCapture() -> ScreenCapture?
+    /// A picture of the grid as it is drawn now, `scale` pixels to a point,
+    /// the cursor as in a focused terminal. For a surface in no window
+    /// (``ScreenImageRenderer`` makes one); `nil` if it cannot be made.
+    func image(pixelsPerPoint scale: Double) -> CGImage?
+}
+
+extension TerminalSurface {
+    public func screenCapture() -> ScreenCapture? { nil }
+    public func image(pixelsPerPoint scale: Double) -> CGImage? { nil }
 }
 
 /// The text cursor's visibility, set the way a program sets it: DECTCEM

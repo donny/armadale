@@ -467,6 +467,7 @@ A single `@MainActor @Observable final class AppModel` owns `[Workspace]`,
 - Hierarchy and layout: `moveTabGroup`, `closeTabGroup`,
   `closeOtherTabs(than:)`, `selectTab(number:)` (9 means last),
   `selectTabGroup(number:)`, `selectAdjacentTab(offset:)` (wraps),
+  `focus(pane:)` (unzooms when another pane is zoomed),
   `moveFocus(_:)` (unzooms), `resizeFocusedPane(toward:by:)` (ignored while
   zoomed), `equalizePanes`, `toggleZoom` (only with more than one pane) and
   `setSplitRatios(_:for:)` (divider drags; ignored unless the layout still
@@ -1377,6 +1378,8 @@ without touching sessions or layout.
     func find(_ query: String, direction: FindDirection)
     var selectedText: String? { get }
     func screenSnapshot() -> [UInt8]                   // bytes that redraw the live screen on a fresh terminal
+    func screenCapture() -> ScreenCapture?             // what is on view, to draw elsewhere in any theme
+    func image(pixelsPerPoint scale: Double) -> CGImage? // a picture of a surface that is in no window
 }
 
 @MainActor protocol TerminalSurfaceDelegate: AnyObject {
@@ -1445,6 +1448,23 @@ without touching sessions or layout.
   keeps at least 2 columns and 1 row. Tested in `SwiftTermSurfaceTests`
   (outside a window; entering a window at the same size reports nothing, a
   wider frame one change).
+- **A pane's picture** is a capture drawn on a second terminal, not a
+  copy of pixels. `screenCapture()` returns a `ScreenCapture`: the grid
+  size, the cursor's row and the bytes that draw what is on view, where the
+  user has scrolled to included. It feeds the terminal nothing, scrolls
+  nothing and may be called in the middle of an escape sequence. A colour
+  taken from the palette stays one, so `ScreenImageRenderer` can draw the
+  capture in any theme and at any scale, on a surface of its own that is
+  never on screen; another theme for the same capture only recolours it.
+  During synchronized output (DEC 2026) there is no capture, since the
+  terminal then holds half a frame: the overview keeps the picture it has,
+  and the theme preview tries again after 20 ms. Both
+  functions have a default that returns `nil`, for a renderer that has no
+  pictures. The picture leaves out the selection, reverse video for the
+  whole screen (DECSCNM, internal to SwiftTerm), images, and colours the
+  program changed (OSC 4, 10, 11). The pane menu's theme preview, the
+  sample in Settings and the Pane Overview (section 8) use it. It needs no
+  Screen Recording permission.
 - `screenSnapshot()` returns bytes that, fed to a fresh terminal of the
   same grid size, reproduce what the surface shows on its live screen: a
   pane recording starts with it (section 7, "Recording a pane"), so a
@@ -2108,8 +2128,8 @@ WorkspaceWindowController (NSWindowController, one per open workspace;
 - Window uses `titlebarAppearsTransparent`, `toolbarStyle = .unified`, and
   `title` / `subtitle` set to "Workspace name" / "Tab group name", which
   produces a two-line title bar header. The toolbar holds the sidebar
-  toggle and, at its trailing end, Search (the command palette) and
-  Activity, whose badge is the number of sessions needing attention.
+  toggle and, at its trailing end, Pane Overview, Search (the command
+  palette) and Activity, whose badge is the number of sessions needing attention.
 - `SplitTreeView` diffs the new `PaneLayout` against the current view tree
   and reparents existing `PaneView`s rather than rebuilding, preserving
   terminal views and first responder. The diff is `SplitTreeReconciler`
@@ -2442,7 +2462,17 @@ WorkspaceWindowController (NSWindowController, one per open workspace;
   catalog order, then, if any, a separator and the imported themes; the
   pane's current choice is checked ("Default" when it has none, or when
   its ID is unknown). Choosing an item calls
-  `AppModel.setTheme(_:forPane:)`. `PaneView.paneMenu()` and
+  `AppModel.setTheme(_:forPane:)`.
+  *Preview*: while a theme is highlighted in the submenu (`ThemeMenu`) the
+  whole pane shows it: the card in its colours and, over the terminal, a
+  picture of what the terminal shows in that theme (`TerminalPreviewView`,
+  section 5). The terminal is not touched, since applying a theme to it
+  would replace colours its program has set; the picture stands still while
+  the highlight stays. It goes 60 ms after nothing is highlighted, so
+  crossing a separator does not flash and a chosen theme is there first,
+  and 100 ms later still when its theme was chosen, until the terminal has
+  redrawn. An empty pane recolours itself. The command palette's themes
+  have no preview. `PaneView.paneMenu()` and
   `EmptyPaneView.paneMenu()` build it fresh from the pane's theme and the
   theme catalog; its items are `ActionMenuItem`s (their own target,
   running a closure).
@@ -2848,7 +2878,11 @@ WorkspaceWindowController (NSWindowController, one per open workspace;
   - The **theme browser** (`ThemeBrowser`) shows every theme as a card in
     its own colours, those made for the appearance being chosen first. A
     click uses the theme at once in every pane on Default; the sample shows
-    the one under the pointer. With different themes for light and dark, a
+    the one under the pointer. The sample (`ThemeSample`) is the focused
+    pane of the frontmost workspace window, 200 pt of it with the cursor's
+    row on view, over the 16 ANSI colours; a line of made-up text stands in
+    when there is no such pane. It is taken again when the window comes
+    forward. With different themes for light and dark, a
     segmented control says which of the two is being chosen, at first the
     one in use. An imported theme's card has Remove in its context menu,
     beside the Remove menu below. Over 12 themes there is a filter field.
@@ -3048,6 +3082,38 @@ popover under the bell (`ActivityPopover`).
 - The popover is a child window of the workspace window, whose focused
   pane therefore still counts as looked at. It does not open while the
   window has a sheet.
+
+### Pane Overview
+
+View › Pane Overview (⇧⌘\), or the grid in the toolbar, shows every pane
+as a picture of its terminal, as App Exposé shows an app's windows. It
+takes the place of the window's tab bar and panes, which are hidden
+meanwhile; the sidebar stays (`PaneOverviewContainer`, `PaneOverviewView`,
+`PaneOverviewModel`, `PaneOverviewLayout`).
+
+- **What it lists**: every pane with a session in every workspace, this
+  window's workspace first, then in sidebar order, under the workspaces'
+  names when there is more than one. Empty panes are left out. A card has
+  the picture in the pane's own theme (section 5), the session's glyph and
+  title, and its tab group and tab. A session whose terminal was never made
+  in this run has a symbol instead; none is made for the picture.
+- **Size**: the largest cards with which everything fits, 200 to 520 pt
+  wide; when even the smallest do not fit, it scrolls.
+- **Pictures** are taken when it opens, the selected pane's first, and
+  looked at again every second; only a pane that changed is drawn again,
+  and nothing while the window cannot be seen.
+- **Keys**: the arrows select, through all the workspaces; Return goes to
+  the pane, Escape, ⌘W and ⇧⌘\ go back. The window's focused pane is
+  selected at first. The pointer selects when it moves, and a click goes to
+  the pane. Going to a pane is `AttentionCenter.reveal(_:)`, so one in
+  another workspace brings that window forward. Other keys do nothing, and
+  the commands that act on the panes (splits, focus, dividers, zoom, Close
+  Tab, Close Tab Group, Clear Screen) are disabled.
+- **It also closes** on a click between the cards or in the sidebar, and
+  when the selected tab or the focused pane changes or something goes to a
+  pane of this window (a notification, Activity, the palette, another
+  window's overview), focused already or not. It does not open while
+  the window has a sheet. The focused pane still counts as looked at.
 
 ### New sessions: the chooser, the dialog and favorites
 
@@ -4194,6 +4260,7 @@ bindings are marked ✱.
 | ⌃⌘A ✱ | Next pane needing attention |
 | ⇧⌘P ✱ | Command palette |
 | ⌥⌘A ✱ | Activity |
+| ⇧⌘\ ✱ | Pane Overview |
 | ⌘, | Settings |
 
 Rebinding is out of scope for v1; the table is shown read‑only under
@@ -4504,6 +4571,9 @@ armadale/
 │   │                                FullScreenSerializer, WindowGeometry (saved frames and screens)
 │   ├── Activity/                    ActivityList (groups, rows and their words), ActivityView,
 │   │                                ActivityPopover
+│   ├── Overview/                    the Pane Overview: PaneOverviewContainer (its place in the window,
+│   │                                its keys), PaneOverviewView, PaneOverviewModel (what it lists, the
+│   │                                pictures), PaneOverviewLayout (the grid)
 │   ├── Palette/                     PaletteItem, PaletteCatalog (what the command palette lists),
 │   │                                PaletteModel (query, rows, selection), PaletteView, PalettePanel;
 │   │                                opened by AppDelegate+Palette
@@ -4515,6 +4585,7 @@ armadale/
 │   │                                PaneMenu (the pane context menu builder, PaneThemeBinding,
 │   │                                ActionMenuItem), PaneCardStyle + PaneHeaderView (pane cards:
 │   │                                geometry and borders, the header and its hosting view),
+│   │                                ThemePreview (ThemeMenu, TerminalPreviewView),
 │   │                                PulsingDot (a recording's pulsing dot and its common clock)
 │   ├── Sessions/                    SessionRegistry (a controller per session, starting;
 │   │                                RemoteSessionSupport), SessionRegistry+Ending (closing and
@@ -4555,7 +4626,8 @@ armadale/
 │   │                                TerminalStreamTracker (recording a pane: the format, the writer,
 │   │                                the events, where the output stream stands);
 │   │                                Sources/ctty-exec
-│   ├── TerminalSurface/             protocol, appearance types, SurfaceRegistry, GhosttyTheme parser
+│   ├── TerminalSurface/             protocol, appearance types, SurfaceRegistry, GhosttyTheme parser,
+│   │                                ScreenCapture (+ ScreenImageRenderer)
 │   └── SwiftTermSurface/            SwiftTerm adapter (depends on SwiftTerm); ScreenSnapshot
 │                                    (SnapshotTerminalView, the screen snapshot of section 5)
 ├── Vendor/zmx/                      fetched binaries (git‑ignored)

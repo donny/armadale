@@ -1,6 +1,7 @@
 import AppKit
 import ArmadaleCore
 import SwiftUI
+import TerminalSurface
 
 /// Armadale › Settings… (⌘,): one window, with a sidebar of the settings
 /// tabs (General, Appearance, Profiles, Hosts) under a search field
@@ -46,7 +47,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSMe
 
     init(
         model: AppModel, settings: AppSettings, hostTools: HostTools = .unavailable,
-        updates: UpdateSettings = UpdateSettings()
+        updates: UpdateSettings = UpdateSettings(), frontPane: @escaping @MainActor () -> ScreenCapture? = { nil }
     ) {
         self.settings = settings
         let preferences = settings.preferences
@@ -70,7 +71,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSMe
             case .general:
                 AnyView(GeneralSettingsView(preferences: preferences, updates: updates, navigation: navigation))
             case .appearance:
-                AnyView(AppearanceSettingsView(settings: settings, model: model, navigation: navigation))
+                AnyView(AppearanceSettingsView(settings: settings, model: model, navigation: navigation, frontPane: frontPane))
             case .profiles: AnyView(ProfilesSettingsView(model: model))
             case .hosts: AnyView(HostsSettingsView(model: model, tools: hostTools))
             }

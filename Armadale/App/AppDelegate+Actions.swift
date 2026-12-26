@@ -3,6 +3,7 @@ import ArmadaleCore
 import ArmadaleSessions
 import Observation
 import os
+import TerminalSurface
 import UserNotifications
 
 /// App-wide menu actions: new workspaces, Settings and the Help windows,
@@ -33,7 +34,7 @@ extension AppDelegate {
                 hostTools: HostTools(
                     testConnection: { try await registry.testConnection(to: $0) },
                     deploy: { try await registry.deployHelper(to: $0) }),
-                updates: updateSettings)
+                updates: updateSettings, frontPane: { [weak self] in self?.frontPaneCapture() })
             settingsWindowController?.onClose = { [weak self] in
                 self?.auxiliaryWindowDidClose()
             }
@@ -42,6 +43,16 @@ extension AppDelegate {
         updateSettings.refresh()
         settingsWindowController?.show(tab, at: anchor)
         AppActivation.bringForward()
+    }
+
+    /// What the focused pane of the frontmost workspace window shows, for
+    /// the sample in Settings; `nil` without one.
+    private func frontPaneCapture() -> ScreenCapture? {
+        guard let workspace = NSApp.orderedWindows.lazy.compactMap({ self.workspaceID(of: $0) }).first,
+              let session = model.focusedSessionID(in: workspace),
+              let controller = registry.controllers[session], controller.hasSurface
+        else { return nil }
+        return controller.surface.screenCapture()
     }
 
     /// Help › Keyboard Shortcuts: the one window with the shortcut table,

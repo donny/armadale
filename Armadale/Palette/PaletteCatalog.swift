@@ -165,6 +165,7 @@ struct PaletteCatalog {
         #selector(WorkspaceWindowController.splitRight(_:)): ["Vertical Split", "New Pane"],
         #selector(WorkspaceWindowController.splitDown(_:)): ["Horizontal Split", "New Pane"],
         #selector(WorkspaceWindowController.togglePaneZoom(_:)): ["Maximize"],
+        #selector(WorkspaceWindowController.togglePaneOverview(_:)): ["Exposé", "Show All Panes", "Thumbnails", "Grid"],
         #selector(WorkspaceWindowController.respawnAllEnded(_:)): ["Restart Sessions"],
         #selector(WorkspaceWindowController.equalizePanes(_:)): ["Balance", "Resize"],
         #selector(AppDelegate.newWindow(_:)): ["New Window"],
@@ -189,6 +190,7 @@ struct PaletteCatalog {
         case #selector(WorkspaceWindowController.deleteWorkspace(_:)): "trash"
         case #selector(AppDelegate.showSettings(_:)): "gearshape"
         case #selector(WorkspaceWindowController.showActivity(_:)): "bell"
+        case #selector(WorkspaceWindowController.togglePaneOverview(_:)): "square.grid.2x2"
         case #selector(AppDelegate.showNextPaneNeedingAttention(_:)): "bell"
         case #selector(AppDelegate.clearAllAttention(_:)): "bell.slash"
         case #selector(NSSplitViewController.toggleSidebar(_:)): "sidebar.leading"

@@ -35,6 +35,8 @@ final class CountingSurface: TerminalSurface, TerminalSurfaceDelegate {
     func find(_ query: String, direction: FindDirection) { inner.find(query, direction: direction) }
     var selectedText: String? { inner.selectedText }
     func screenSnapshot() -> [UInt8] { inner.screenSnapshot() }
+    func screenCapture() -> ScreenCapture? { inner.screenCapture() }
+    func image(pixelsPerPoint scale: Double) -> CGImage? { inner.image(pixelsPerPoint: scale) }
 
     func surface(_ surface: any TerminalSurface, didInput bytes: [UInt8]) {
         inputs += bytes

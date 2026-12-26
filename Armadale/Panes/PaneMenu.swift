@@ -179,6 +179,9 @@ enum PaneMenu {
         var splitDown: @MainActor () -> Void
         /// A theme was chosen: its ID, or `nil` for Default.
         var chooseTheme: @MainActor (String?) -> Void
+        /// A theme is highlighted in the submenu, or none is any more: the
+        /// pane shows how it would look.
+        var previewTheme: @MainActor (ThemeHighlight) -> Void = { _ in }
         /// Save as Favorite…: the New Favorite sheet, filled in from the
         /// pane's session.
         var saveAsFavorite: @MainActor () -> Void = {}
@@ -256,7 +259,7 @@ enum PaneMenu {
     private static func themeItem(_ inputs: Inputs, actions: Actions) -> NSMenuItem {
         let item = NSMenuItem(title: themeTitle, action: nil, keyEquivalent: "")
         item.identifier = themeItemIdentifier
-        let submenu = NSMenu(title: themeTitle)
+        let submenu = ThemeMenu(title: themeTitle, onHighlight: actions.previewTheme)
         submenu.autoenablesItems = false
         let known = (inputs.builtInThemes + inputs.userThemes).map(\.id)
         let current = inputs.themeID.map { $0.lowercased() }.flatMap { known.contains($0) ? $0 : nil }

@@ -184,6 +184,77 @@ public final class SwiftTermSurface: TerminalSurface {
         return reading.bytes(modes: SnapshotModes(answers: answers))
     }
 
+    /// Read from the terminal without feeding it, unlike
+    /// ``screenSnapshot()``. Reverse video, which SwiftTerm keeps internal,
+    /// is not in it. During synchronized output (DEC 2026) the view shows
+    /// the frame before, which cannot be read, and the terminal half of the
+    /// next one, so there is nothing to give.
+    public func screenCapture() -> ScreenCapture? {
+        let isCursorHidden = terminalView.isCursorHidden
+        let isAtBottom = !terminalView.canScroll || terminalView.scrollPosition >= 1
+        return terminalView.readTerminal { terminal -> ScreenCapture? in
+            guard !terminal.synchronizedOutputActive else { return nil }
+            let reading = ScreenReading.read(terminal)
+            var modes = SnapshotModes()
+            modes.cursorVisible = isAtBottom && !isCursorHidden
+            return ScreenCapture(
+                columns: reading.columns, rows: reading.rows, cursorRow: isAtBottom ? reading.cursorRow : nil,
+                bytes: reading.bytes(modes: modes))
+        } ?? nil
+    }
+
+    public func image(pixelsPerPoint scale: Double) -> CGImage? {
+        let grid = gridSize
+        let view = terminalView
+        let size = NSSize(width: Double(grid.columns) * grid.cellWidth, height: Double(grid.rows) * grid.cellHeight)
+        let width = (size.width * scale).rounded(), height = (size.height * scale).rounded()
+        guard width >= 1, height >= 1, width * height <= Self.maximumImagePixels,
+              let context = CGContext(
+                data: nil, width: Int(width), height: Int(height), bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return nil }
+        // SwiftTerm draws from a copy of the screen that only its frame
+        // clock refreshes, which does not run for a view in no window. Being
+        // given a frame, even the one it has, refreshes the copy at once.
+        view.setFrameSize(view.frame.size)
+        context.saveGState()
+        // The grid hangs from the view's top edge; what the view has beyond
+        // the grid is left out.
+        context.scaleBy(x: width / size.width, y: height / size.height)
+        context.translateBy(x: 0, y: size.height - view.bounds.height)
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: view.isFlipped)
+        view.draw(view.bounds)
+        drawCursor(in: context)
+        NSGraphicsContext.restoreGraphicsState()
+        context.restoreGState()
+        // SwiftTerm clears what it draws on: its layer has the background.
+        context.setBlendMode(.destinationOver)
+        context.setFillColor(Self.nsColor(appearance.theme.background).cgColor)
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        return context.makeImage()
+    }
+
+    /// Larger pictures are refused (at four bytes a pixel, 400 MB).
+    private static let maximumImagePixels: CGFloat = 1e8
+
+    /// SwiftTerm's cursor is a subview of an internal type, there only while
+    /// the cursor shows, that draws through its layer alone. Drawn as in a
+    /// focused terminal: hollow, it would look like a dead one.
+    private func drawCursor(in context: CGContext) {
+        let tracksFocus = terminalView.caretViewTracksFocus
+        terminalView.caretViewTracksFocus = false
+        defer { terminalView.caretViewTracksFocus = tracksFocus }
+        for view in terminalView.subviews where !(view is NSScroller) && !view.isHidden {
+            guard let layer = view.layer, let delegate = layer.delegate else { continue }
+            context.saveGState()
+            context.translateBy(x: view.frame.minX, y: view.frame.minY)
+            delegate.draw?(layer, in: context)
+            context.restoreGState()
+        }
+    }
+
     /// Runs `body` with the terminal (through a DECRQM answer, as
     /// ``screenSnapshot()`` does). Internal, for tests.
     func withTerminal<Value: Sendable>(_ body: @escaping @Sendable (Terminal) -> Value) -> Value? {

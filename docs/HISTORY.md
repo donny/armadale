@@ -3759,6 +3759,39 @@ Light` as a launch argument changes nothing.
 Terminals in a window that is wholly covered
 stand still and catch up when any part of it shows: not a fault.
 
+## December 26, 2026: pictures of panes, theme previews and the Pane Overview
+
+The owner asked for a "screen capture" of a pane, for themes to be
+previewed with it, and for an App Exposé of panes. Built on `main`:
+
+- **The capture** (DESIGN section 5) is a pane's contents drawn again on a
+  terminal that is never on screen. A copy of the pixels could not be put
+  in another theme, and macOS's own window capture would have needed the
+  Screen Recording permission.
+- **Theme previews** in the pane menu's Theme submenu, on the pane itself,
+  and in the sample of Settings › Appearance, which shows the pane in front.
+- **The Pane Overview**, ⇧⌘\. The coordinating session chose its scope:
+  every pane with a session in every workspace, not only this window's.
+  The key is Safari's for its Tab Overview.
+
+Drawing one picture from scratch took 6 to 15 ms for 80 × 24 in a Debug
+build; for 250 × 70 the reviewer measured 38 to 46 ms, and 10 to 17 ms in
+Release. Pictures of the
+overview and of Settings, drawn by a test into images, were looked at.
+
+A separate reviewer read all of it. Fixed on its findings: an overview
+stayed open when something went to the pane its window had focused already;
+going to a pane hidden behind a zoomed one left the zoomed one on view and
+the keyboard nowhere (older than this change, and so for ⌃⌘A and Activity
+too: `AppModel.focus(pane:)` unzooms now); pictures were taken while the
+window could not be seen; a capture could hold half of a synchronized
+frame; the pointer's selection scrolled the grid. The fixes were made by
+the session that built the rest, and no separate reviewer read them.
+
+**Not checked live** (the Mac was in use): the preview while a real menu is
+open, the overview in a real window (keys, pointer, VoiceOver, the panes
+drawing again when they come back), and the cost with many busy panes.
+
 ---
 
 # Part 2: the history of each design section
@@ -4369,6 +4402,11 @@ through the factory named by the `rendererID` preference, and
 In the same step `TerminalTheme` gained an optional
 `selectionForeground` (from Ghostty themes), which SwiftTerm cannot use.
 
+**December 26, 2026: a pane's picture** (`screenCapture()`,
+`ScreenImageRenderer`). Content drawn again rather than pixels copied, so
+that it can be put in any theme. Added for the theme previews and the Pane
+Overview.
+
 ## 6. Remote hosts
 
 **November 14, 2026, second review. Hidden sign-ins, three corrections.**
@@ -4932,6 +4970,10 @@ since October 30, 2026.
 
 ### Pane context menu
 
+**December 26, 2026: a highlighted theme is previewed** as a picture over
+the terminal, rather than applied to it: SwiftTerm replaces its palette
+with a theme, and with it colours the program set.
+
 **November 24, 2026: Record Pane… / Stop Recording.** Added beside Save as
 Favorite…, for a pane that has a session; one separator now follows the
 two. See "Recording a pane" at the top of this section.
@@ -5102,6 +5144,10 @@ rightmost pane's "…" menu ending inside the window.
 
 ### Settings
 
+**December 26, 2026: the sample is the pane in front**, at the owner's
+request to preview themes with a pane's picture; before, it was one line
+of made-up text, which stays for when there is no pane.
+
 **October 24, 2026: General.** The default profile and directory were
 removed from General on October 24, 2026 with the New Session chooser.
 The Favorites tab dates from October 24, 2026.
@@ -5156,6 +5202,12 @@ in the New Session chooser, made in the dialog and from a pane's menu
 General, as `shortcuts` does. The dialog's Add Host… button, which opened
 Settings › Hosts, went with it (New Host… in the dialog); Settings ›
 Hosts itself is unchanged.
+
+### Pane Overview
+
+**December 26, 2026: added**, at the owner's request for an App Exposé of
+panes. It hides the panes rather than covering them, so that they get no
+pointer events and VoiceOver skips them.
 
 ### New sessions: the chooser, the dialog and favorites
 

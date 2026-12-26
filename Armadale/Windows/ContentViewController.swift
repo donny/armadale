@@ -20,6 +20,7 @@ final class ContentViewController: NSViewController {
     private let actions: WorkspaceActions
     private let paneContainer = PaneContainerView()
     private var tabBar: TabBarHostingView?
+    private var separator: NSView?
     private var shown: Display?
     /// The pane views on screen, by pane.
     private var visiblePanes: [PaneID: PaneView] = [:]
@@ -78,6 +79,9 @@ final class ContentViewController: NSViewController {
         isStopped = true
         displayTask?.cancel()
         displayTask = nil
+        overview?.overview.stop()
+        overview?.removeFromSuperview()
+        overview = nil
         shown = nil
         visiblePanes = [:]
         emptyPanes = [:]
@@ -99,6 +103,7 @@ final class ContentViewController: NSViewController {
         let separator = NSBox()
         separator.boxType = .separator
         separator.translatesAutoresizingMaskIntoConstraints = false
+        self.separator = separator
 
         paneContainer.translatesAutoresizingMaskIntoConstraints = false
         paneContainer.onNewTab = { [weak self] in self?.actions.newTab() }
@@ -131,22 +136,23 @@ final class ContentViewController: NSViewController {
         let model = model
         let workspaceID = workspaceID
         displayTask = Task { [weak self] in
-            let displays = Observations { () -> Display? in
-                guard let tab = model.selectedTab(in: workspaceID) else { return nil }
-                let layout = tab.zoomedPaneID.map(PaneLayout.pane) ?? tab.layout
-                return Display(
-                    tabID: tab.id,
-                    layout: layout,
-                    focusedPaneID: tab.focusedPaneID,
-                    sessions: Dictionary(
-                        tab.panes.compactMap { pane in pane.sessionID.map { (pane.id, $0) } },
-                        uniquingKeysWith: { first, _ in first }))
-            }
+            let displays = Observations { Self.display(of: model, workspaceID) }
             for await display in displays {
                 guard let self else { return }
                 self.show(display)
             }
         }
+    }
+
+    private static func display(of model: AppModel, _ workspaceID: WorkspaceID) -> Display? {
+        guard let tab = model.selectedTab(in: workspaceID) else { return nil }
+        return Display(
+            tabID: tab.id,
+            layout: tab.zoomedPaneID.map(PaneLayout.pane) ?? tab.layout,
+            focusedPaneID: tab.focusedPaneID,
+            sessions: Dictionary(
+                tab.panes.compactMap { pane in pane.sessionID.map { (pane.id, $0) } },
+                uniquingKeysWith: { first, _ in first }))
     }
 
     override func viewDidAppear() {
@@ -167,9 +173,12 @@ final class ContentViewController: NSViewController {
     }
 
     /// Gives the focused pane keyboard focus: its terminal (or the pane,
-    /// while a placeholder is up), or an empty pane's chooser.
+    /// while a placeholder is up), or an empty pane's chooser. The Pane
+    /// Overview keeps the keyboard while it is open.
     func focusFocusedPane() {
-        if let pane = focusedPaneView {
+        if let overview {
+            view.window?.makeFirstResponder(overview)
+        } else if let pane = focusedPaneView {
             pane.focusTerminal()
         } else {
             focusedEmptyPane?.focusPane()
@@ -183,12 +192,66 @@ final class ContentViewController: NSViewController {
     /// Gives `pane`'s terminal keyboard focus now if it is shown, else as
     /// soon as it is.
     func focusWhenShown(_ pane: PaneID) {
+        closeOverview()
         if let view = visiblePanes[pane] {
             pendingFocus = nil
             view.focusTerminal()
         } else {
             pendingFocus = pane
         }
+    }
+
+    // MARK: Pane Overview (DESIGN §8)
+
+    /// The Pane Overview, while it is open. The tab bar and the panes are
+    /// hidden meanwhile, so they get no clicks and VoiceOver skips them.
+    private(set) var overview: PaneOverviewContainer?
+
+    func openOverview() {
+        guard overview == nil, !isStopped, let tabBar else { return }
+        let container = PaneOverviewContainer(
+            overview: PaneOverviewModel(model: model, registry: registry, workspaceID: workspaceID))
+        container.reveal = { [weak self] in self?.reveal($0) }
+        container.close = { [weak self] in self?.closeOverview() }
+        container.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(container)
+        NSLayoutConstraint.activate([
+            container.topAnchor.constraint(equalTo: tabBar.topAnchor),
+            container.leadingAnchor.constraint(equalTo: tabBar.leadingAnchor),
+            container.trailingAnchor.constraint(equalTo: tabBar.trailingAnchor),
+            container.bottomAnchor.constraint(equalTo: paneContainer.bottomAnchor),
+        ])
+        overview = container
+        view.window?.makeFirstResponder(container)
+        setPanesHidden(true)
+    }
+
+    func closeOverview() {
+        guard let overview else { return }
+        self.overview = nil
+        overview.overview.stop()
+        setPanesHidden(false)
+        let hadFocus = (view.window?.firstResponder as? NSView)?.isDescendant(of: overview) ?? false
+        overview.removeFromSuperview()
+        if hadFocus { focusFocusedPane() }
+    }
+
+    private func setPanesHidden(_ hidden: Bool) {
+        for view in [tabBar, separator, paneContainer] { view?.isHidden = hidden }
+    }
+
+    /// Goes to a pane chosen in the overview, in whichever window it is.
+    private func reveal(_ session: SessionID) {
+        registry.attention?.reveal(session)
+        leaveOverview()
+    }
+
+    /// Closes the overview onto what the model says now, rather than when
+    /// its change arrives, so that the tab left does not show for a moment.
+    func leaveOverview() {
+        guard overview != nil else { return }
+        show(Self.display(of: model, workspaceID))
+        closeOverview()
     }
 
     // MARK: Showing the model
@@ -204,6 +267,9 @@ final class ContentViewController: NSViewController {
         }
         let previous = shown
         shown = display
+        // Whatever moved to another tab or pane (the sidebar, a shortcut, a
+        // clicked notification) wants it seen.
+        if previous?.tabID != display?.tabID || previous?.focusedPaneID != display?.focusedPaneID { closeOverview() }
         guard let display else {
             paneContainer.splitTree.update(layout: nil) { _ in NSView() }
             paneContainer.showsEmptyState = model.workspace(workspaceID)?.selectedTabGroup != nil
@@ -279,6 +345,7 @@ final class ContentViewController: NSViewController {
         guard let shown, let view = responder as? NSView else { return }
         let paneID = visiblePanes.first(where: { view.isDescendant(of: $0.value) })?.key
             ?? emptyPanes.first(where: { view.isDescendant(of: $0.value) })?.key
+        if paneID != nil { closeOverview() }
         guard let paneID, paneID != shown.focusedPaneID else { return }
         model.focus(pane: paneID)
     }

@@ -148,7 +148,12 @@ final class WorkspaceWindowController: NSWindowController, NSWindowDelegate, NST
 
         actions.window = window
         window.sidebarView = sidebar.view
-        window.onSidebarMouseDown = { [weak actions] in actions?.rename.commit() }
+        window.onSidebarMouseDown = { [weak actions, weak content] in
+            actions?.rename.commit()
+            // Also for the tab already selected, which changes nothing in
+            // the model.
+            content?.closeOverview()
+        }
         // Where focus goes after a rename when what had it before is gone.
         actions.rename.focusFallback = { [weak content = self.content] in content?.focusFocusedPane() }
         window.onFirstResponderChange = { [weak content] responder in
@@ -571,6 +576,19 @@ final class WorkspaceWindowController: NSWindowController, NSWindowDelegate, NST
         activityPopover.show(under: activityItem, in: window)
     }
 
+    /// View › Pane Overview (⇧⌘\) and its toolbar button: every pane as a
+    /// picture, or back to the panes.
+    @objc func togglePaneOverview(_ sender: Any?) {
+        if content.overview != nil { return content.closeOverview() }
+        guard window?.attachedSheet == nil, NSApp.modalWindow == nil else { return }
+        actions.rename.commit()
+        closeActivity()
+        content.openOverview()
+    }
+
+    /// Shows the panes, if the Pane Overview is in their place.
+    func leaveOverview() { content.leaveOverview() }
+
     func closeActivity() {
         if activityPopover.isShown { activityPopover.close() }
     }
@@ -585,10 +603,18 @@ final class WorkspaceWindowController: NSWindowController, NSWindowDelegate, NST
         actions.deleteWorkspace(workspaceID)
     }
 
+    private static let paneActions: Set<Selector> = [
+        #selector(splitRight(_:)), #selector(splitDown(_:)), #selector(closeTab(_:)),
+        #selector(closeTabGroup(_:)), #selector(focusPane(_:)), #selector(resizePane(_:)), #selector(equalizePanes(_:)), #selector(togglePaneZoom(_:)),
+        #selector(clearScreen(_:)),
+    ]
+
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         let workspace = model.workspace(workspaceID)
         let group = workspace?.selectedTabGroup
         let tab = group?.selectedTab
+        // What acts on the panes waits until they are on view again.
+        if content.overview != nil, let action = menuItem.action, Self.paneActions.contains(action) { return false }
         switch menuItem.action {
         case #selector(newTab(_:)), #selector(newTabGroup(_:)),
              #selector(deleteWorkspace(_:)):
@@ -625,6 +651,9 @@ final class WorkspaceWindowController: NSWindowController, NSWindowDelegate, NST
             menuItem.state = tab?.zoomedPaneID != nil ? .on : .off
             return tab?.layout.isSplit ?? false
         case #selector(showActivity(_:)):
+            return window?.attachedSheet == nil
+        case #selector(togglePaneOverview(_:)):
+            menuItem.state = content.overview != nil ? .on : .off
             return window?.attachedSheet == nil
         case #selector(respawnAllEnded(_:)):
             return registry.hasEndedSessions(in: workspaceID)
@@ -855,7 +884,7 @@ final class WorkspaceWindowController: NSWindowController, NSWindowDelegate, NST
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
         // The toggle sits at the trailing end of the sidebar's section, next
         // to the divider, not beside the window's traffic lights.
-        [.flexibleSpace, .toggleSidebar, .sidebarTrackingSeparator, .flexibleSpace, .commandPalette, .activity]
+        [.flexibleSpace, .toggleSidebar, .sidebarTrackingSeparator, .flexibleSpace, .paneOverview, .commandPalette, .activity]
     }
 
     func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
@@ -869,6 +898,12 @@ final class WorkspaceWindowController: NSWindowController, NSWindowDelegate, NST
     ) -> NSToolbarItem? {
         let item = NSToolbarItem(itemIdentifier: itemIdentifier)
         switch itemIdentifier {
+        case .paneOverview:
+            item.label = "Pane Overview"
+            item.toolTip = "Every pane at a glance (⇧⌘\\)"
+            item.image = NSImage(systemSymbolName: "square.grid.2x2", accessibilityDescription: "Pane Overview")
+            item.target = self
+            item.action = #selector(togglePaneOverview(_:))
         case .commandPalette:
             item.label = "Search"
             item.toolTip = "Search sessions, tabs and commands (⇧⌘P)"
@@ -902,6 +937,7 @@ final class WorkspaceWindowController: NSWindowController, NSWindowDelegate, NST
 }
 
 extension NSToolbarItem.Identifier {
+    static let paneOverview = NSToolbarItem.Identifier("armadale.paneOverview")
     static let commandPalette = NSToolbarItem.Identifier("armadale.commandPalette")
     static let activity = NSToolbarItem.Identifier("armadale.activity")
 }

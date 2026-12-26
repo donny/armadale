@@ -650,12 +650,16 @@ public final class AppModel {
         mutateTab(tabID) { $0.layout = clamped }
     }
 
-    /// Focuses a pane and selects its tab and tab group.
+    /// Focuses a pane and selects its tab and tab group. A zoomed pane that
+    /// hides it is unzoomed.
     public func focus(pane paneID: PaneID) {
         guard let path = path(ofPane: paneID) else { return }
         let groupID = workspaces[path.workspace].tabGroups[path.tabGroup].id
         let tabID = workspaces[path.workspace].tabGroups[path.tabGroup].tabs[path.tab].id
         workspaces[path.workspace].tabGroups[path.tabGroup].tabs[path.tab].focusedPaneID = paneID
+        if workspaces[path.workspace].tabGroups[path.tabGroup].tabs[path.tab].zoomedPaneID != paneID {
+            workspaces[path.workspace].tabGroups[path.tabGroup].tabs[path.tab].zoomedPaneID = nil
+        }
         workspaces[path.workspace].tabGroups[path.tabGroup].selectedTabID = tabID
         workspaces[path.workspace].selectedTabGroupID = groupID
         didChange()

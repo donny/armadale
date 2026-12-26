@@ -92,6 +92,10 @@ enum MainMenu {
         // in Terminal", which every app offers for selected text.
         view.addItem(withTitle: "Activity", action: #selector(WorkspaceWindowController.showActivity(_:)),
                      keyEquivalent: "a").keyEquivalentModifierMask = [.command, .option]
+        // Safari's key for its Tab Overview.
+        view.addItem(withTitle: "Pane Overview",
+                     action: #selector(WorkspaceWindowController.togglePaneOverview(_:)), keyEquivalent: "\\")
+            .keyEquivalentModifierMask = [.command, .shift]
         view.addItem(.separator())
         view.addItem(withTitle: "Toggle Sidebar",
                      action: #selector(NSSplitViewController.toggleSidebar(_:)), keyEquivalent: "s")

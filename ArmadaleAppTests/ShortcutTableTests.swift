@@ -45,6 +45,7 @@ struct ShortcutTableTests {
         #expect(shortcut("Next Pane Needing Attention") == "⌃⌘A")
         #expect(shortcut("Command Palette…") == "⇧⌘P")
         #expect(shortcut("Activity") == "⌥⌘A")
+        #expect(shortcut("Pane Overview") == "⇧⌘\\")
     }
 
     /// The eighteen numbered commands are out of the Window menu but keep

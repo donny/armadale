@@ -30,6 +30,9 @@ final class EmptyPaneView: NSView {
     /// The card's header row.
     let header = PaneHeaderHostingView.make(model: .newSession)
     private var appearanceObservation: Task<Void, Never>?
+    /// The theme highlighted in the pane menu, shown instead of the pane's
+    /// own meanwhile (``ThemeHighlight``).
+    private var highlight = ThemeHighlight.none
 
     /// How the pane shows focus, as ``PaneView/focusStyle``.
     var focusStyle: PaneView.FocusStyle = .alone {
@@ -119,7 +122,8 @@ final class EmptyPaneView: NSView {
             actions: PaneMenu.Actions(
                 splitRight: { theme.split(.horizontal) },
                 splitDown: { theme.split(.vertical) },
-                chooseTheme: { theme.choose($0) }))
+                chooseTheme: { theme.choose($0) },
+                previewTheme: { [weak self] in self?.previewTheme($0) }))
     }
 
     // MARK: Appearance
@@ -127,7 +131,7 @@ final class EmptyPaneView: NSView {
     /// The card's corners, background and border for the current theme
     /// and focus style.
     private func updateFocusOverlay() {
-        let cardTheme = settings.terminalAppearance(for: effectiveAppearance, paneThemeID: theme.current()).theme
+        let cardTheme = settings.terminalAppearance(for: effectiveAppearance, paneThemeID: shownThemeID).theme
         PaneCardStyle.apply(to: self, overlay: focusOverlay, style: focusStyle, theme: cardTheme)
     }
 
@@ -141,10 +145,22 @@ final class EmptyPaneView: NSView {
         if window != nil { applyAppearance() }
     }
 
+    /// The pane's own theme, or the one highlighted in its menu.
+    private var shownThemeID: String? {
+        if case .theme(let id) = highlight { id } else { theme.current() }
+    }
+
+    /// Shows how the pane would look with the theme highlighted in its menu.
+    func previewTheme(_ highlight: ThemeHighlight) {
+        guard highlight != self.highlight else { return }
+        self.highlight = highlight
+        applyAppearance()
+    }
+
     /// The terminal theme's background, so an empty pane sits among
     /// terminals like one of them, and its foreground in the header.
     private func applyAppearance() {
-        let paneThemeID = theme.current()
+        let paneThemeID = shownThemeID
         matchAppearance(toPaneTheme: settings.paneTheme(paneThemeID))
         let cardTheme = settings.terminalAppearance(for: effectiveAppearance, paneThemeID: paneThemeID).theme
         PaneCardStyle.apply(to: self, overlay: focusOverlay, style: focusStyle, theme: cardTheme)

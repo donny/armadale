@@ -2,10 +2,12 @@ import AppKit
 @preconcurrency internal import SwiftTerm
 import Synchronization
 
-/// SwiftTerm's `TerminalView` with one addition: for the length of one
+/// SwiftTerm's `TerminalView` with two additions. For the length of one
 /// call (``answers(to:inspecting:)``) the terminal's answers to queries are
 /// kept here instead of reaching the program, and the terminal itself can
-/// be read while it answers.
+/// be read while it answers. And the terminal, once got hold of that way,
+/// can be read at any time without a query (``readTerminal(_:)``), with the
+/// cursor's visibility followed separately.
 ///
 /// Why this way (DESIGN §5, `TerminalSurface.screenSnapshot()`): SwiftTerm
 /// 1.99.0's view keeps its `Terminal` internal, and the terminal keeps the
@@ -26,9 +28,37 @@ final class SnapshotTerminalView: TerminalView {
     }
 
     private let capture = Mutex(Capture())
+    /// The view's terminal, taken when the view is made, while no output
+    /// can be half-parsed: it can then be read at any moment without
+    /// feeding it anything (``readTerminal(_:)``).
+    private let source = TerminalReference()
+    /// DECTCEM as the terminal last told the view.
+    private let cursorHidden = Mutex(false)
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        _ = answers(to: Array("\u{1b}[?25$p".utf8)) { [source] terminal in
+            source.terminal = terminal
+        }
+    }
+
+    nonisolated override func showCursor(source: Terminal) {
+        cursorHidden.withLock { $0 = false }
+        super.showCursor(source: source)
+    }
+
+    nonisolated override func hideCursor(source: Terminal) {
+        cursorHidden.withLock { $0 = true }
+        super.hideCursor(source: source)
+    }
+
+    var isCursorHidden: Bool { cursorHidden.withLock { $0 } }
+
+    /// Runs `body` with the terminal, under its lock, feeding it nothing:
+    /// safe in the middle of a sequence, and nothing on screen moves.
+    func readTerminal<Value>(_ body: (Terminal) -> Value) -> Value? {
+        guard let terminal = source.terminal else { return nil }
+        return terminal.terminalLock.withLock { body(terminal) }
     }
 
     @available(*, unavailable)
@@ -61,6 +91,14 @@ final class SnapshotTerminalView: TerminalView {
             return capture.replies
         }
     }
+}
+
+/// Where ``SnapshotTerminalView`` keeps its terminal. Unchecked: SwiftTerm
+/// guards a terminal with its `terminalLock`, which
+/// ``SnapshotTerminalView/readTerminal(_:)`` holds while it reads; the
+/// reference itself is set once, before the view is used.
+private final class TerminalReference: @unchecked Sendable {
+    weak var terminal: Terminal?
 }
 
 /// What ``SwiftTermSurface/screenSnapshot()`` reads from the terminal.

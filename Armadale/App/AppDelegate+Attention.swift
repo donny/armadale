@@ -68,7 +68,7 @@ extension AppDelegate {
     /// The workspace of `window`, or of the window it is a sheet of (a
     /// sheet, such as a close confirmation, takes key status from its
     /// window, whose focused pane is still the one being looked at).
-    private func workspaceID(of window: NSWindow) -> WorkspaceID? {
+    func workspaceID(of window: NSWindow) -> WorkspaceID? {
         let owner = Self.sheetOwner(of: window)
         return windowControllers.first { $0.value.window === owner }?.key
     }
