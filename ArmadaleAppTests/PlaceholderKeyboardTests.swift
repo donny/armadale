@@ -195,21 +195,21 @@ struct PlaceholderKeyboardTests {
 @MainActor
 struct MissingProgramTests {
     @Test(arguments: [
-        ("zsh:1: command not found: codex", "codex"),
-        ("bash: line 1: codex: command not found", "codex"),
-        ("sh: 1: my-tool: not found", "my-tool"),
-        ("fish: Unknown command: codex", "codex"),
+        "zsh:1: command not found: codex", "bash: line 1: codex: command not found", "sh: 1: codex: not found",
+        "fish: Unknown command: codex", ".zprofile:3: command not found: pyenv\r\nzsh:1: command not found: codex\r\n",
     ])
-    func isRecognizedInEveryShellsWords(output: String, name: String) {
-        let failure = "The session ended as soon as it started.\n" + output
-        #expect(SessionPlaceholderView.missingProgram(in: failure) == name)
+    func isRecognizedInEveryShellsWords(output: String) {
+        #expect(SessionPlaceholderView.isMissing("codex", in: "The session ended as soon as it started.\n" + output))
     }
 
+    /// What a program that did start says, or a startup file, is not it.
     @Test(arguments: [
-        nil, "The session ended as soon as it started.", "make: *** No rule to make target. Stop.",
-        "error: config file not found in /etc", "HTTP 404: page not found: retry later",
+        nil, "The session ended as soon as it started.", "error: unknown command 'foo'", "Error: Unknown command: foo",
+        "codex: config.toml: not found", ".zprofile:3: command not found: pyenv", "sh: vite: command not found",
+        "my-codex: command not found",
     ])
-    func otherFailuresAreShownAsTheyAre(failure: String?) {
-        #expect(SessionPlaceholderView.missingProgram(in: failure) == nil)
+    func otherFailuresAreNot(failure: String?) {
+        #expect(!SessionPlaceholderView.isMissing("codex", in: failure))
+        #expect(!SessionPlaceholderView.isMissing(nil, in: failure))
     }
 }

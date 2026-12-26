@@ -163,6 +163,8 @@ final class AttentionCenter {
     }
 
     static let bellText = "Rang the bell"
+    /// Of a notification that has none.
+    static let noText = "Finished"
 
     private static func text(of signal: AttentionSignal) -> String {
         guard case .notification(let title, let body) = signal else { return bellText }
@@ -170,7 +172,7 @@ final class AttentionCenter {
         let said = [title, body]
             .map { $0.prefix(maximumNoteLength).split(whereSeparator: \.isWhitespace).joined(separator: " ") }
             .filter { !$0.isEmpty }
-        return said.isEmpty ? "Finished" : String(said.joined(separator: ": ").prefix(maximumNoteLength))
+        return said.isEmpty ? noText : String(said.joined(separator: ": ").prefix(maximumNoteLength))
     }
 
     static let maximumNoteLength = 300

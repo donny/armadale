@@ -126,9 +126,8 @@ struct NewSessionPaneView: View {
 /// One favorite in the chooser: its profile's icon, its name, and where it
 /// runs (a host badge with the host's name for a remote one, and the
 /// directory), or why it cannot start. A click starts it (a broken one
-/// does nothing); it can be dragged onto another row, whose place it takes,
-/// as a tab does in the tab bar; its context menu and accessibility actions
-/// edit, move and remove it.
+/// does nothing). Also a starter's row; ``FavoriteManagement`` adds what
+/// only a favorite has.
 private struct FavoriteChoiceRow: View {
     let chooser: NewSessionChooser
     let favorite: Favorite

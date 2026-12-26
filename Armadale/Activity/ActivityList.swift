@@ -119,7 +119,7 @@ enum ActivityList {
         case .disconnected, .unavailable:
             let state = status == .disconnected ? "Disconnected" : "Can’t be reached"
             // What it asked is worth keeping; that it rang is not.
-            if let attention, attention != AttentionCenter.bellText { return "\(state): \(attention)" }
+            if let attention, ![AttentionCenter.bellText, AttentionCenter.noText].contains(attention) { return "\(state): \(attention)" }
             return status == .disconnected ? "Disconnected; it may still be running" : "Can’t be reached right now"
         case .pending: return "Starting"
         case .ended:

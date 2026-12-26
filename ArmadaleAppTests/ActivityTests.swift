@@ -234,5 +234,6 @@ struct ActivityTests {
         #expect(note(.disconnected, "Approve the edit?") == "Disconnected: Approve the edit?")
         #expect(note(.unavailable, "Approve the edit?") == "Can’t be reached: Approve the edit?")
         #expect(note(.disconnected, AttentionCenter.bellText) == note(.disconnected, nil))
+        #expect(note(.disconnected, AttentionCenter.noText) == note(.disconnected, nil), "it may not have finished")
     }
 }

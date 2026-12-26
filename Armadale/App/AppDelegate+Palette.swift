@@ -50,14 +50,18 @@ extension AppDelegate {
         }
         catalog.startFavorite = { actions()?.startFavorite($0) }
         catalog.startProfile = { actions()?.startSession(profile: $0) }
-        if let controller { catalog.proposedDirectory = controller.actions.proposedDirectory }
+        let starting = controller ?? firstWorkspace.flatMap { windowControllers[$0] }
+        catalog.proposedDirectory = starting?.actions.proposedDirectory
         return catalog
     }
 
     /// Where a session starts when no workspace window is in front: the
     /// first workspace with a window, else the first, else a new one.
     private func workspaceForNewSession() -> WorkspaceID {
+        firstWorkspace ?? model.newWorkspace()
+    }
+
+    private var firstWorkspace: WorkspaceID? {
         (model.workspaces.first { windowControllers[$0.id] != nil } ?? model.workspaces.first)?.id
-            ?? model.newWorkspace()
     }
 }

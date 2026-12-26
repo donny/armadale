@@ -30,6 +30,8 @@ struct SessionPlaceholderView: View {
     /// (or the only one on screen), so Return typed into another pane's
     /// terminal never respawns or reconnects this one.
     var isDefaultActionEnabled = true
+    /// The program the session was to run (`nil`: the login shell).
+    var program: String?
     /// Respawn, Reconnect or Retry.
     let primary: () -> Void
     let closePane: () -> Void
@@ -37,22 +39,20 @@ struct SessionPlaceholderView: View {
     /// click on a live terminal does (and so gives Return to the button).
     var focusPane: () -> Void = {}
 
-    /// The command the shell did not find, when `failure` says so in the
-    /// words of zsh, bash, sh or fish.
-    static func missingProgram(in failure: String?) -> String? {
-        guard let failure else { return nil }
-        for line in failure.split(separator: "\n") {
-            for pattern in [
-                /command not found: (?<name>\S+)\s*$/, /(?:^|\s)(?<name>[^\s:]+): (?:command )?not found\s*$/,
-                /[Uu]nknown command:? (?<name>\S+)\s*$/,
-            ] {
-                if let match = line.firstMatch(of: pattern) { return String(match.name) }
-            }
+    /// Whether `failure` says, in the words of zsh, bash, sh or fish, that
+    /// the shell did not find `program`. Its name must match: a program
+    /// that did start, and the shell's startup files, complain in the same
+    /// words about other things.
+    static func isMissing(_ program: String?, in failure: String?) -> Bool {
+        guard let program, !program.isEmpty, let failure else { return false }
+        return failure.split(whereSeparator: \.isNewline).contains { line in
+            let line = " " + line.trimmingCharacters(in: .whitespaces)
+            return ["command not found: \(program)", " \(program): command not found", " \(program): not found",
+                "nknown command: \(program)"].contains { line.hasSuffix($0) }
         }
-        return nil
     }
 
-    private var missingProgram: String? { kind == .ended ? Self.missingProgram(in: failure) : nil }
+    private var missingProgram: String? { kind == .ended && Self.isMissing(program, in: failure) ? program : nil }
 
     private var heading: String {
         if let missingProgram { return "“\(missingProgram)” Not Found" }
@@ -145,7 +145,7 @@ struct SessionPlaceholderView: View {
             if kind == .reconnecting {
                 ProgressView().controlSize(.small)
             }
-            if let failure, missingProgram == nil, kind != .unavailable, kind != .hostRemoved {
+            if let failure, kind != .unavailable, kind != .hostRemoved {
                 Text(failure)
                     .font(.callout)
                     .foregroundStyle(.secondary)

@@ -125,6 +125,21 @@ struct CommandPaletteTests {
         #expect(model.workspace(workspace)?.selectedTabGroup?.tabs.count == 2)
     }
 
+    @Test func everyProfileCanBeStarted() throws {
+        let (model, made, actions, settings) = makeCatalog()
+        defer { settings.removeTestDefaults() }
+        var catalog = made
+        catalog.startProfile = { actions.startSession(profile: $0) }
+        #expect(catalog.profiles().allSatisfy { $0.detail.isEmpty }, "no window to say where")
+        catalog.proposedDirectory = "~/work"
+        let items = catalog.profiles()
+        #expect(items.map(\.title) == model.profiles.map { "New \($0.name) Session" })
+        #expect(items.first?.detail == "~/work")
+        try #require(items.last).perform()
+        let session = try #require(model.focusedSessionID(in: actions.workspaceID).flatMap { model.session($0) })
+        #expect(session.profileID == model.profiles.last?.id)
+    }
+
     @Test func commandsAreTheEnabledItemsOfTheMenuBar() throws {
         _ = NSApplication.shared
         let (_, catalog, _, settings) = makeCatalog()

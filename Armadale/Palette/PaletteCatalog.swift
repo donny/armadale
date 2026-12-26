@@ -14,8 +14,8 @@ struct PaletteCatalog {
     var showWorkspace: (WorkspaceID) -> Void = { _ in }
     var startFavorite: (FavoriteID) -> Void = { _ in }
     var startProfile: (ProfileID) -> Void = { _ in }
-    /// Where a session of ``startProfile`` begins.
-    var proposedDirectory = "~"
+    /// Where a session of ``startProfile`` begins, when a window says so.
+    var proposedDirectory: String?
     var showSettings: (SettingsWindowController.Tab, SettingsAnchor?) -> Void = { _, _ in }
     /// The themes offered, and what choosing one does.
     var themes: [ThemeEntry] = []
@@ -122,7 +122,7 @@ struct PaletteCatalog {
         model.profiles.map { profile in
             PaletteItem(
                 id: "profile.\(profile.id.raw)", section: .favorite, title: "New \(profile.name) Session",
-                detail: proposedDirectory, symbol: ProfileIcon.symbol(profile.icon), keywords: ["Start"],
+                detail: proposedDirectory ?? "", symbol: ProfileIcon.symbol(profile.icon), keywords: ["Start"],
                 perform: { startProfile(profile.id) })
         }
     }
