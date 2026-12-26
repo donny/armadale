@@ -3859,6 +3859,16 @@ show/hide the pane overview?"
   the request for access to the test copy's windows got no answer in
   time, so no picture of them was taken.
 
+## December 26, 2026: Armadale 0.1.4 (35), built and notarized, not published (77db5a7)
+
+On the owner's word: **0.1.4 (35), with the Pane Overview's animation, is
+notarized, stapled and installed on the Mac at hand in place of 0.1.4
+(34). It is not tagged, not on GitHub and not in the update feed.** The
+gate passed on it (1100 tests; the SSH integration tests did not run), and
+`scripts/check-state-compat.sh` answered as for build 34. `codesign`,
+`spctl` and `stapler validate` accept the installed copy. It was not
+launched: Armadale was not running and had no sessions.
+
 ---
 
 # Part 2: the history of each design section

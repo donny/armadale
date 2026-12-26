@@ -112,7 +112,8 @@ under it, their commits:
 - December 26, 2026: all of the above built as 0.1.4 (34) (a71f68a),
   notarized and installed on the owner's word; not tagged or published.
 - December 26, 2026: the Pane Overview's animation (`docs/HISTORY.md`,
-  "the Pane Overview's animation"), not in 0.1.4 (34). **Not checked
+  "the Pane Overview's animation"), built as 0.1.4 (35)
+  (77db5a7), notarized and installed; not tagged or published. **Not checked
   live:** the motion itself seen on screen, with several panes and a
   recording among them.
 
