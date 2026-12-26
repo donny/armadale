@@ -3788,9 +3788,32 @@ window could not be seen; a capture could hold half of a synchronized
 frame; the pointer's selection scrolled the grid. The fixes were made by
 the session that built the rest, and no separate reviewer read them.
 
-**Not checked live** (the Mac was in use): the preview while a real menu is
-open, the overview in a real window (keys, pointer, VoiceOver, the panes
-drawing again when they come back), and the cost with many busy panes.
+**Checked live** the same day on a test copy, the owner having given the
+Mac for it. The preview followed the highlight in the real menu, by
+keyboard, and Escape brought the pane's own colours back; a chosen theme
+stayed. In a small program of its own, macOS ran a chosen item's action
+within 1 ms of the menu's close and 20 ms of the last highlight, so the
+60 ms are enough. The overview: ⇧⌘\, the toolbar button, arrows, Return,
+Escape, ⌘W, pointer, click, a click on the tab already selected in the
+sidebar, a pane behind a zoomed one, a pane in another window. A terminal
+that had printed on meanwhile was up to date as soon as the overview
+closed. With twelve panes, eight of them printing all the time, the app
+used about 16 % of a core before and 8 % with the overview open. Two
+things were changed on what was seen: the overview opens scrolled to the
+selected card, and the sample in Settings cuts no row in half. Both were
+seen fixed.
+
+**Not checked live:** VoiceOver itself (the cards' accessibility labels
+were read), the dark appearance of the overview, a real Claude Code or
+Codex in a picture, and full screen.
+
+**One mistake:** the second test copy was started without its environment
+and ran for some ten seconds on the owner's state directory: a `cp` that
+is an alias for `cp -i` had not replaced the copy's `Info.plist`. It was
+ended with SIGTERM. The saved layout was the same as before, no session
+was running or was started and the settings file was not written; the two
+helper copies in `bin` and the last-quit record were rewritten. AGENTS.md
+now says to check the copy before it is opened.
 
 ---
 

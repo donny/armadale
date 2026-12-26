@@ -253,7 +253,11 @@ run, use a copy that carries the environment itself: copy the Debug app
 to a short path under `/tmp`, add `LSEnvironment` with
 `ARMADALE_STATE_DIR` and `ARMADALE_DEFAULTS_SUITE` to its `Info.plist`,
 sign it ad hoc again with the build's entitlements (`codesign --force
---sign - --entitlements …`), and after the first launch check that the
+--sign - --entitlements …`). Before every launch of the copy, also after
+replacing its build, read both values back from its `Info.plist` and do
+not open it unless they are the test's: a `cp` aliased to `cp -i` once left
+the build's own file there, and the copy started on the owner's state
+(December 26, 2026). After the first launch check that the
 process holds the lock in the test directory (`lsof -p <pid> | grep
 armadale.lock`). Remove the copy afterwards. A build started by its
 binary path from an agent's shell belongs to the agent's app, so

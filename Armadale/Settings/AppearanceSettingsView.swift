@@ -305,7 +305,8 @@ final class SamplePictures {
     }
 
     /// How far down a picture `height` high the part `room` high begins that
-    /// has the cursor's row, and one below it, on view. The end of the
+    /// has the cursor's row, and one below it, on view. It begins between
+    /// two rows when `room` is a number of whole rows. The end of the
     /// screen's text is there, and the top of a screen is often old.
     static func offset(cursorRow: Int?, rows: Int, height: CGFloat, room: CGFloat) -> CGFloat {
         guard let cursorRow, rows > 0, height > room else { return 0 }
@@ -325,17 +326,26 @@ private struct ThemeSample: View {
 
     private static let height: CGFloat = 200
 
+    /// ``height`` cut to whole rows of a pane `height` high, so that no row
+    /// is cut through.
+    private static func room(rows: Int, height: CGFloat) -> CGFloat {
+        guard rows > 0, height > Self.height else { return height }
+        let row = height / CGFloat(rows)
+        return max((Self.height / row).rounded(.down), 1) * row
+    }
+
     var body: some View {
         let theme = appearance.theme
         VStack(alignment: .leading, spacing: 8) {
             if let capture, let picture = pictures.picture(
                 of: capture, appearance: appearance, factory: factory, scale: displayScale) {
+                let room = Self.room(rows: capture.rows, height: picture.size.height)
                 let offset = SamplePictures.offset(
-                    cursorRow: capture.cursorRow, rows: capture.rows, height: picture.size.height, room: Self.height)
+                    cursorRow: capture.cursorRow, rows: capture.rows, height: picture.size.height, room: room)
                 // An overlay, so that a wide pane is cut off, not the form
                 // widened.
                 Color.clear
-                    .frame(height: min(Self.height, picture.size.height))
+                    .frame(height: room)
                     .overlay(alignment: .topLeading) {
                         Image(decorative: picture.image, scale: displayScale)
                             .resizable()

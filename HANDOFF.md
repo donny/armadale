@@ -106,9 +106,9 @@ under it, their commits:
 - December 26, 2026: pictures of panes, and on them theme previews (the
   pane menu's Theme submenu, the sample in Settings) and the Pane
   Overview, ⇧⌘\ (`docs/HISTORY.md`, "pictures of panes, theme previews
-  and the Pane Overview"). **Not checked live**, any of it: the preview
-  with a real menu open; the overview's keys, pointer and VoiceOver, the
-  panes drawing again when it closes, and many busy panes at once.
+  and the Pane Overview"), checked live. **Not checked live:** VoiceOver,
+  the overview in dark and in full screen, and a real Claude Code or Codex
+  in a picture.
 
 ## Next
 

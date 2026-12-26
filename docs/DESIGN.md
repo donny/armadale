@@ -2879,8 +2879,8 @@ WorkspaceWindowController (NSWindowController, one per open workspace;
     its own colours, those made for the appearance being chosen first. A
     click uses the theme at once in every pane on Default; the sample shows
     the one under the pointer. The sample (`ThemeSample`) is the focused
-    pane of the frontmost workspace window, 200 pt of it with the cursor's
-    row on view, over the 16 ANSI colours; a line of made-up text stands in
+    pane of the frontmost workspace window, up to 200 pt of it in whole
+    rows, with the cursor's row on view, over the 16 ANSI colours; a line of made-up text stands in
     when there is no such pane. It is taken again when the window comes
     forward. With different themes for light and dark, a
     segmented control says which of the two is being chosen, at first the
@@ -3098,7 +3098,8 @@ meanwhile; the sidebar stays (`PaneOverviewContainer`, `PaneOverviewView`,
   title, and its tab group and tab. A session whose terminal was never made
   in this run has a symbol instead; none is made for the picture.
 - **Size**: the largest cards with which everything fits, 200 to 520 pt
-  wide; when even the smallest do not fit, it scrolls.
+  wide; when even the smallest do not fit, it scrolls, and opens with the
+  selected card on view.
 - **Pictures** are taken when it opens, the selected pane's first, and
   looked at again every second; only a pane that changed is drawn again,
   and nothing while the window cannot be seen.

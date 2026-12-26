@@ -70,6 +70,9 @@ struct PaneOverviewView: View {
                 .background { Color.clear.contentShape(.rect).onTapGesture(perform: close) }
             }
             .scrollBounceBehavior(.basedOnSize)
+            .onAppear {
+                if let selection = model.selection { proxy.scrollTo(selection) }
+            }
             .onChange(of: model.keyboardSelections) {
                 guard let selection = model.selection else { return }
                 proxy.scrollTo(selection)
