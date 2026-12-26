@@ -79,6 +79,7 @@ final class ContentViewController: NSViewController {
         isStopped = true
         displayTask?.cancel()
         displayTask = nil
+        settle()
         overview?.overview.stop()
         overview?.removeFromSuperview()
         overview = nil
@@ -204,11 +205,31 @@ final class ContentViewController: NSViewController {
     // MARK: Pane Overview (DESIGN §8)
 
     /// The Pane Overview, while it is open. The tab bar and the panes are
-    /// hidden meanwhile, so they get no clicks and VoiceOver skips them.
+    /// hidden meanwhile, so they get no clicks and VoiceOver skips them;
+    /// while they fade they are under it, which keeps the clicks from them.
     private(set) var overview: PaneOverviewContainer?
+    /// The change between the panes and the overview while it is animated.
+    /// ``overview``, the keyboard and the model are at its end from the
+    /// start; ``settle()`` brings the views there too.
+    private var transition: Transition?
+    /// Replaced in tests, whose windows are not on screen.
+    var isOverviewAnimated: @MainActor (NSWindow?) -> Bool = PaneOverviewTransition.isAnimated(in:)
+
+    private struct Transition {
+        var view: PaneOverviewTransition
+        /// The overview that is leaving.
+        var leaving: PaneOverviewContainer?
+        /// The panes in flight, invisible in their places.
+        var panes: [PaneView] = []
+        /// Waits for the overview's first layout.
+        var opening: Task<Void, Never>?
+        /// The pane area it was started for.
+        var area: CGRect
+    }
 
     func openOverview() {
         guard overview == nil, !isStopped, let tabBar else { return }
+        if turnBack() { return }
         let container = PaneOverviewContainer(
             overview: PaneOverviewModel(model: model, registry: registry, workspaceID: workspaceID))
         container.reveal = { [weak self] in self?.reveal($0) }
@@ -223,21 +244,197 @@ final class ContentViewController: NSViewController {
         ])
         overview = container
         view.window?.makeFirstResponder(container)
-        setPanesHidden(true)
+        guard isOverviewAnimated(view.window) else { return setPanesHidden(true) }
+        container.alphaValue = 0
+        let transition = addTransition()
+        self.transition?.opening = Task { [weak self] in
+            // The cards have their places once SwiftUI has laid them out and
+            // scrolled to the selected one: when two looks agree.
+            var last: [SessionID: CGRect] = [:]
+            for _ in 0..<10 {
+                self?.view.layoutSubtreeIfNeeded()
+                let frames = container.overview.cardFrames
+                if !frames.isEmpty, frames == last { break }
+                last = frames
+                try? await Task.sleep(for: .milliseconds(8))
+                guard !Task.isCancelled else { return }
+            }
+            self?.flyToCards(transition, container, from: PaneOverviewTransition.Progress(overview: 0))
+        }
+    }
+
+    /// Opens the overview that is just leaving again, from where it is;
+    /// whether there was one.
+    private func turnBack() -> Bool {
+        guard let start = progress, let container = transition?.leaving else { return false }
+        transition?.leaving = nil
+        settle()
+        container.isLeaving = false
+        container.overview.resume()
+        overview = container
+        view.window?.makeFirstResponder(container)
+        flyToCards(addTransition(), container, from: start)
+        return true
     }
 
     func closeOverview() {
         guard let overview else { return }
+        // Not yet on view: there is nothing to come back from.
+        let wasSeen = transition?.opening == nil
+        let start = progress ?? PaneOverviewTransition.Progress(overview: 1)
+        settle()
         self.overview = nil
         overview.overview.stop()
         setPanesHidden(false)
         let hadFocus = (view.window?.firstResponder as? NSView)?.isDescendant(of: overview) ?? false
-        overview.removeFromSuperview()
+        overview.isLeaving = true
+        if wasSeen, isOverviewAnimated(view.window) {
+            flyToPanes(from: overview, start)
+        } else {
+            overview.removeFromSuperview()
+        }
         if hadFocus { focusFocusedPane() }
     }
 
     private func setPanesHidden(_ hidden: Bool) {
         for view in [tabBar, separator, paneContainer] { view?.isHidden = hidden }
+    }
+
+    // MARK: The animation between the two (DESIGN §8)
+
+    /// Where a running animation is, so that the opposite one starts there.
+    private var progress: PaneOverviewTransition.Progress? {
+        guard let transition, transition.opening == nil, let container = transition.leaving ?? overview else { return nil }
+        return PaneOverviewTransition.Progress(
+            flights: transition.view.flights,
+            overview: CGFloat(container.layer?.presentation()?.opacity ?? Float(container.alphaValue)))
+    }
+
+    private func addTransition(leaving: PaneOverviewContainer? = nil) -> PaneOverviewTransition {
+        let flying = PaneOverviewTransition(frame: view.bounds)
+        flying.autoresizingMask = [.width, .height]
+        view.addSubview(flying)
+        transition = Transition(view: flying, leaving: leaving, area: paneContainer.frame)
+        return flying
+    }
+
+    /// The panes on view shrink into their cards while everything else
+    /// changes places by a fade.
+    private func flyToCards(
+        _ flying: PaneOverviewTransition, _ container: PaneOverviewContainer, from start: PaneOverviewTransition.Progress
+    ) {
+        guard transition?.view === flying else { return }
+        transition?.opening = nil
+        let flyers = flyers(flying, container, toCards: true, from: start.flights)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        CATransaction.setCompletionBlock { [weak self] in
+            MainActor.assumeIsolated { self?.landOnCards(flying, container) }
+        }
+        flying.fly(flyers)
+        for view in [tabBar, separator, paneContainer] { PaneOverviewTransition.fade(view, from: 1 - start.overview, to: 0) }
+        PaneOverviewTransition.fade(container, from: start.overview, to: 1)
+        CATransaction.commit()
+    }
+
+    /// The cards take over from the pictures that landed on them.
+    private func landOnCards(_ flying: PaneOverviewTransition, _ container: PaneOverviewContainer) {
+        guard transition?.view === flying else { return }
+        container.overview.inFlight = []
+        CATransaction.begin()
+        CATransaction.setCompletionBlock { [weak self] in
+            MainActor.assumeIsolated {
+                if self?.transition?.view === flying { self?.settle() }
+            }
+        }
+        PaneOverviewTransition.fade(flying, from: 1, to: 0, duration: PaneOverviewTransition.settling)
+        CATransaction.commit()
+    }
+
+    /// The way back: the panes now on view grow out of their cards.
+    private func flyToPanes(from container: PaneOverviewContainer, _ start: PaneOverviewTransition.Progress) {
+        view.layoutSubtreeIfNeeded()
+        let flying = addTransition(leaving: container)
+        let flyers = flyers(flying, container, toCards: false, from: start.flights)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        CATransaction.setCompletionBlock { [weak self] in
+            MainActor.assumeIsolated {
+                if self?.transition?.view === flying { self?.settle() }
+            }
+        }
+        flying.fly(flyers)
+        for view in [tabBar, separator, paneContainer] { PaneOverviewTransition.fade(view, from: 1 - start.overview, to: 1) }
+        PaneOverviewTransition.fade(container, from: start.overview, to: 0)
+        CATransaction.commit()
+    }
+
+    /// The panes on view changed while the overview was leaving for others
+    /// (a click in the sidebar closes it before it selects a tab): these
+    /// grow out of their cards instead.
+    private func redirect() {
+        guard let start = progress, let container = transition?.leaving else { return }
+        transition?.leaving = nil
+        settle()
+        container.overview.inFlight = []
+        if isOverviewAnimated(view.window) {
+            flyToPanes(from: container, start)
+        } else {
+            container.removeFromSuperview()
+        }
+    }
+
+    override func viewDidLayout() {
+        super.viewDidLayout()
+        // The pictures are on their way to where the panes or cards were.
+        guard let transition, transition.area != paneContainer.frame else { return }
+        Task { [weak self] in
+            if self?.transition?.view === transition.view { self?.settle() }
+        }
+    }
+
+    /// Every visible pane that has a card in sight, invisible in its place
+    /// from now on; the others fade with the rest. Made before the
+    /// transaction that flies them: making the pictures can lay out a
+    /// pane's header, and an endless animation starting there (the
+    /// recording dot) would keep the transaction from ever completing.
+    private func flyers(
+        _ flying: PaneOverviewTransition, _ container: PaneOverviewContainer, toCards: Bool,
+        from start: [SessionID: PaneFlight]
+    ) -> [PaneOverviewTransition.Flyer] {
+        var flyers: [PaneOverviewTransition.Flyer] = []
+        for pane in visiblePanes.values {
+            let session = pane.controller.session.id
+            // The overview may not have come to this one yet.
+            if container.overview.pictures[session] == nil { container.overview.refresh(session) }
+            guard let (card, picture) = container.thumbnail(of: session, in: flying),
+                  let image = pane.picture()
+            else { continue }
+            let place = PaneFlight.pane(flying.convert(pane.bounds, from: pane))
+            let thumbnail = PaneFlight.thumbnail(
+                card, paneSize: pane.bounds.size, terminal: pane.terminalFrame, pictureWidth: picture.size.width)
+            flyers.append(PaneOverviewTransition.Flyer(
+                session: session, image: image, background: PaneCardStyle.nsColor(picture.background).cgColor,
+                from: start[session] ?? (toCards ? place : thumbnail), to: toCards ? thumbnail : place))
+            pane.alphaValue = 0
+            transition?.panes.append(pane)
+            container.overview.inFlight.insert(session)
+        }
+        return flyers
+    }
+
+    /// Ends an animation where it is going, at once: when it has arrived,
+    /// and before anything else happens to the overview.
+    private func settle() {
+        guard let transition else { return }
+        self.transition = nil
+        transition.opening?.cancel()
+        transition.view.removeFromSuperview()
+        transition.leaving?.removeFromSuperview()
+        for pane in transition.panes { pane.alphaValue = 1 }
+        for view in [tabBar, separator, paneContainer, overview] { PaneOverviewTransition.endFade(view) }
+        overview?.overview.inFlight = []
+        setPanesHidden(overview != nil)
     }
 
     /// Goes to a pane chosen in the overview, in whichever window it is.
@@ -269,8 +466,12 @@ final class ContentViewController: NSViewController {
         shown = display
         // Whatever moved to another tab or pane (the sidebar, a shortcut, a
         // clicked notification) wants it seen.
-        if previous?.tabID != display?.tabID || previous?.focusedPaneID != display?.focusedPaneID { closeOverview() }
+        let leavesOverview = previous?.tabID != display?.tabID || previous?.focusedPaneID != display?.focusedPaneID
         guard let display else {
+            defer {
+                if leavesOverview { closeOverview() }
+                settle()
+            }
             paneContainer.splitTree.update(layout: nil) { _ in NSView() }
             paneContainer.showsEmptyState = model.workspace(workspaceID)?.selectedTabGroup != nil
             visiblePanes = [:]
@@ -311,6 +512,11 @@ final class ContentViewController: NSViewController {
 
         // Lay out first so new sessions start at their pane's real size.
         view.layoutSubtreeIfNeeded()
+        // Only now, so that the overview gives way to the panes it leads to.
+        if leavesOverview { closeOverview() }
+        if previous?.tabID != display.tabID || previous?.layout != display.layout || previous?.sessions != display.sessions {
+            redirect()
+        }
         for paneID in display.layout.leaves() {
             if let sessionID = display.sessions[paneID] { registry.startIfNeeded(sessionID) }
         }

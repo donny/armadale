@@ -11,6 +11,8 @@ final class PaneOverviewContainer: NSView, NSMenuItemValidation {
     var reveal: (SessionID) -> Void = { _ in }
     var close: () -> Void = {}
     private var columns = 1
+    /// On its way out: the panes under it are already the ones in use.
+    var isLeaving = false
 
     init(overview: PaneOverviewModel) {
         self.overview = overview
@@ -32,7 +34,25 @@ final class PaneOverviewContainer: NSView, NSMenuItemValidation {
         fatalError("init(coder:) is not supported")
     }
 
-    override var acceptsFirstResponder: Bool { true }
+    override var acceptsFirstResponder: Bool { !isLeaving }
+
+    /// Until it can be seen it keeps clicks from the panes, but takes none
+    /// for a card.
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        guard !isLeaving, let hit = super.hitTest(point) else { return nil }
+        return alphaValue == 0 ? self : hit
+    }
+
+    /// Where `session`'s thumbnail is in `view`, if it is in sight.
+    func thumbnail(of session: SessionID, in view: NSView) -> (frame: CGRect, picture: PaneOverviewModel.Picture)? {
+        guard let hosting = subviews.first, let room = overview.cardFrames[session], let picture = overview.pictures[session]
+        else { return nil }
+        let size = CGSize(width: picture.image.width, height: picture.image.height)
+        var frame = PaneOverviewLayout.thumbnail(of: size, in: room)
+        guard frame.intersects(CGRect(origin: .zero, size: bounds.size)) else { return nil }
+        if !hosting.isFlipped { frame.origin.y = hosting.bounds.height - frame.maxY }
+        return (view.convert(frame, from: hosting), picture)
+    }
 
     /// ⌘W closes the overview, not the pane behind it.
     @objc func closePane(_ sender: Any?) { close() }

@@ -15,6 +15,9 @@ struct PaneOverviewLayout: Equatable {
     /// Below this a picture says nothing; the grid scrolls instead.
     static let minimumCardWidth: CGFloat = 200
     static let maximumCardWidth: CGFloat = 520
+    /// Around the picture inside its thumbnail.
+    static let picturePadding: CGFloat = 4
+    static let cornerRadius: CGFloat = 8
     /// Height over width, about a pane's.
     static let aspect: CGFloat = 0.64
 
@@ -39,6 +42,16 @@ struct PaneOverviewLayout: Equatable {
             if card >= max(minimumCardWidth, (best?.card.width ?? 0) + 1) { best = layout(columns, width: card) }
         }
         return best ?? layout(most, width: across(most))
+    }
+
+    /// The thumbnail in the room a card has: a picture of `size` as large as
+    /// fits, centered, with the padding around it.
+    static func thumbnail(of size: CGSize, in room: CGRect) -> CGRect {
+        guard size.width > 0, size.height > 0 else { return room }
+        let padding = 2 * picturePadding
+        let scale = min((room.width - padding) / size.width, (room.height - padding) / size.height)
+        let (width, height) = (size.width * scale + padding, size.height * scale + padding)
+        return CGRect(x: room.midX - width / 2, y: room.midY - height / 2, width: width, height: height)
     }
 
     func height(counts: [Int], hasHeadings: Bool) -> CGFloat {

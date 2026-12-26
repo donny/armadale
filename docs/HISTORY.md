@@ -3831,6 +3831,34 @@ version rose with the build number because the tag `v0.1.3` exists.
   --strict`, `spctl` ("Notarized Developer ID") and `stapler validate`
   accept it. It was not launched: Armadale was not running.
 
+## December 26, 2026: the Pane Overview's animation
+
+The owner, after installing 0.1.4 (34): "Can you do an animation as we
+show/hide the pane overview?"
+
+- **Built** by the coordinating session: `PaneOverviewTransition` moves
+  pictures of the panes on view between their places and their cards; the
+  rest fades (Part 2, section 8).
+- **A separate reviewer** read it: nine findings, no blocker. Fixed: a
+  click on another tab in the sidebar flew the tab being left; pictures
+  were made inside the Core Animation transaction, where an endless
+  animation (the recording dot) would have kept it from completing; a
+  resize while the pictures fly; clicks on an overview not yet on view;
+  comments and the changelog item. No separate reviewer read the fixes.
+  Left as it is: VoiceOver can reach the panes and the cards both during
+  the animation. Hiding the views from accessibility was tried and did not
+  hide what is in them.
+- **Checked.** Gate: 1100 tests; the SSH integration tests did not run.
+  In a test, the picture that lands and the card's own were drawn off
+  screen and compared by eye: the text lies in the same place. Live, on a
+  test copy with two panes: with the duration set to 6 s, turned back in
+  the middle, and typing went to the pane at once; at the real duration,
+  three quick toggles in a row ended where they should, twice, and ten
+  changes cost 0.74 s of CPU.
+- **Not seen:** the motion itself on screen. The Mac was free for it, but
+  the request for access to the test copy's windows got no answer in
+  time, so no picture of them was taken.
+
 ---
 
 # Part 2: the history of each design section
@@ -5247,6 +5275,15 @@ Hosts itself is unchanged.
 **December 26, 2026: added**, at the owner's request for an App Exposé of
 panes. It hides the panes rather than covering them, so that they get no
 pointer events and VoiceOver skips them.
+
+**December 26, 2026. The animation.** Pictures move, not the pane views: a
+terminal that changes size changes its grid, and with it the program in
+it. The picture is of the whole pane and is scaled so that its terminal
+lies on the card's picture, so no cross-fade between two texts is needed.
+The state is at its end from the start, so that nothing typed right after
+⇧⌘\ or Return is lost. The pane's picture first gives the terminal the
+frame it has: SwiftTerm draws a copy of the screen that stands still while
+the pane is hidden, and the first picture had no text.
 
 ### New sessions: the chooser, the dialog and favorites
 

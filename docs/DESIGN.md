@@ -3115,6 +3115,15 @@ meanwhile; the sidebar stays (`PaneOverviewContainer`, `PaneOverviewView`,
   pane of this window (a notification, Activity, the palette, another
   window's overview), focused already or not. It does not open while
   the window has a sheet. The focused pane still counts as looked at.
+- **The change is animated** (`PaneOverviewTransition`), 0.32 s: each pane
+  on view shrinks into its card and grows out of it again, its text lying
+  on the card's picture of it when it lands; the tab bar, the other cards
+  and empty panes fade. Going to a pane of another tab grows that tab's
+  panes. What moves are pictures in a view of their own that takes no
+  events: the keyboard, the model and clicks are at the end from the
+  start. Toggled in between, it turns back from where it is. With Reduce
+  Motion, or while the window cannot be seen, the two change places at
+  once.
 
 ### New sessions: the chooser, the dialog and favorites
 
@@ -4574,7 +4583,8 @@ armadale/
 │   │                                ActivityPopover
 │   ├── Overview/                    the Pane Overview: PaneOverviewContainer (its place in the window,
 │   │                                its keys), PaneOverviewView, PaneOverviewModel (what it lists, the
-│   │                                pictures), PaneOverviewLayout (the grid)
+│   │                                pictures), PaneOverviewLayout (the grid),
+│   │                                PaneOverviewTransition (the panes shrinking into their cards and back)
 │   ├── Palette/                     PaletteItem, PaletteCatalog (what the command palette lists),
 │   │                                PaletteModel (query, rows, selection), PaletteView, PalettePanel;
 │   │                                opened by AppDelegate+Palette

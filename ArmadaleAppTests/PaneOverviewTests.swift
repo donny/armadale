@@ -154,6 +154,77 @@ struct PaneOverviewTests {
         #expect(controller.validateMenuItem(zoom) && controller.validateMenuItem(toggle) && toggle.state == .off)
     }
 
+    // MARK: The animation (DESIGN §8)
+
+    @Test func aFlyingPanesTerminalLandsOnItsPicture() {
+        let room = CGRect(x: 100, y: 50, width: 300, height: 192)
+        let card = PaneOverviewLayout.thumbnail(of: CGSize(width: 800, height: 400), in: room)
+        #expect(card.midX == room.midX && card.midY == room.midY && card.width == 300)
+        #expect(abs(card.height - (292 * 0.5 + 8)) < 0.001)
+
+        let pane = CGSize(width: 820, height: 450)
+        let terminal = CGRect(x: 10, y: 10, width: 800, height: 400)
+        let flight = PaneFlight.thumbnail(card, paneSize: pane, terminal: terminal, pictureWidth: 800)
+        let scale = 292.0 / 800
+        #expect(abs(flight.content.minX + terminal.minX * scale - 4) < 0.001)
+        #expect(abs(flight.content.minY + terminal.maxY * scale - (card.height - 4)) < 0.001)
+        #expect(abs(flight.content.width - pane.width * scale) < 0.001)
+        #expect(PaneFlight.pane(room).content == CGRect(origin: .zero, size: room.size))
+    }
+
+    private func flying(in content: ContentViewController) -> PaneOverviewTransition? {
+        content.view.subviews.compactMap { $0 as? PaneOverviewTransition }.first
+    }
+
+    private func wait(_ done: () -> Bool) async throws {
+        for _ in 0..<120 where !done() { try await Task.sleep(for: .milliseconds(25)) }
+        #expect(done())
+    }
+
+    @Test func thePanesFlyToTheirCardsAndBack() async throws {
+        let settings = AppSettings.forTesting()
+        defer { settings.removeTestDefaults() }
+        let f = try fixture(sessions: 1, settings: settings)
+        let controller = WorkspaceWindowController(model: f.model, workspaceID: f.workspace, registry: f.registry)
+        defer { controller.close() }
+        let split = try #require(controller.window?.contentViewController as? NSSplitViewController)
+        let content = try #require(split.splitViewItems.last?.viewController as? ContentViewController)
+        controller.window?.layoutIfNeeded()
+        try await wait { content.focusedPaneView != nil }
+        let pane = try #require(content.focusedPaneView)
+        let session = f.sessions[0]
+
+        content.isOverviewAnimated = { $0 != nil }
+        controller.togglePaneOverview(nil)
+        let overview = try #require(content.overview)
+        #expect(controller.window?.firstResponder === overview, "the keyboard does not wait")
+        try await wait { flying(in: content)?.flights[session] != nil }
+        #expect(pane.alphaValue == 0 && overview.overview.inFlight == [session])
+
+        // Back before it has arrived, and there again.
+        controller.togglePaneOverview(nil)
+        #expect(content.overview == nil && overview.superview != nil)
+        #expect(overview.hitTest(.zero) == nil)
+        #expect(controller.window?.firstResponder !== overview)
+        #expect(flying(in: content)?.flights[session] != nil)
+        controller.togglePaneOverview(nil)
+        #expect(content.overview === overview, "the one that was leaving")
+        try await wait { flying(in: content) == nil }
+        #expect(content.view.subviews.filter { !$0.isHidden } == [overview])
+        #expect(overview.alphaValue == 1 && overview.overview.inFlight.isEmpty && pane.alphaValue == 1)
+
+        controller.togglePaneOverview(nil)
+        #expect(flying(in: content)?.flights[session] != nil)
+        try await wait { flying(in: content) == nil }
+        #expect(overview.superview == nil && pane.alphaValue == 1)
+        #expect(content.view.subviews.allSatisfy { !$0.isHidden && $0.alphaValue == 1 })
+
+        // Gone at once with the window.
+        controller.togglePaneOverview(nil)
+        content.stop()
+        #expect(content.overview == nil && flying(in: content) == nil && pane.alphaValue == 1)
+    }
+
     @Test func returnGoesToTheSelectedPane() throws {
         let settings = AppSettings.forTesting()
         defer { settings.removeTestDefaults() }
@@ -168,6 +239,87 @@ struct PaneOverviewTests {
         #expect(content.overview == nil)
         #expect(f.model.focusedSessionID(in: f.workspace) == target)
         #expect(content.focusedPaneView?.controller.session.id == target, "shown at once")
+    }
+
+    @Test func thePaneAPictureLeadsToFliesHome() async throws {
+        let settings = AppSettings.forTesting()
+        defer { settings.removeTestDefaults() }
+        let f = try fixture(sessions: 2, settings: settings)
+        let controller = WorkspaceWindowController(model: f.model, workspaceID: f.workspace, registry: f.registry)
+        defer { controller.close() }
+        let split = try #require(controller.window?.contentViewController as? NSSplitViewController)
+        let content = try #require(split.splitViewItems.last?.viewController as? ContentViewController)
+        controller.window?.layoutIfNeeded()
+        try await wait { content.focusedPaneView != nil }
+        let start = try #require(content.focusedPaneView?.controller.session.id)
+        let target = try #require(f.sessions.first { $0 != start })
+        _ = try #require(f.registry.paneView(for: target)?.controller.surface)
+
+        content.isOverviewAnimated = { $0 != nil }
+        controller.togglePaneOverview(nil)
+        try await wait { flying(in: content) == nil }
+        let overview = try #require(content.overview)
+        overview.overview.selection = target
+        overview.perform(.choose)
+        #expect(flying(in: content)?.flights.keys.map { $0 } == [target], "not the tab that was left")
+        #expect(content.focusedPaneView?.controller.session.id == target)
+        try await wait { flying(in: content) == nil }
+        #expect(content.focusedPaneView?.alphaValue == 1)
+    }
+
+    /// A click on another tab in the sidebar closes the overview first and
+    /// selects the tab after.
+    @Test func aTabSelectedAsItClosesFliesInstead() async throws {
+        let settings = AppSettings.forTesting()
+        defer { settings.removeTestDefaults() }
+        let f = try fixture(sessions: 2, settings: settings)
+        let controller = WorkspaceWindowController(model: f.model, workspaceID: f.workspace, registry: f.registry)
+        defer { controller.close() }
+        let split = try #require(controller.window?.contentViewController as? NSSplitViewController)
+        let content = try #require(split.splitViewItems.last?.viewController as? ContentViewController)
+        controller.window?.layoutIfNeeded()
+        try await wait { content.focusedPaneView != nil }
+        let start = try #require(content.focusedPaneView)
+        let target = try #require(f.sessions.first { $0 != start.controller.session.id })
+        _ = try #require(f.registry.paneView(for: target)?.controller.surface)
+
+        content.isOverviewAnimated = { $0 != nil }
+        controller.togglePaneOverview(nil)
+        try await wait { flying(in: content) == nil }
+        let overview = try #require(content.overview)
+        content.closeOverview()
+        #expect(flying(in: content)?.flights.keys.map { $0 } == [start.controller.session.id])
+        f.model.selectAdjacentTab(offset: 1, in: f.workspace)
+        content.leaveOverview()
+        try await wait { flying(in: content)?.flights.keys.map { $0 } == [target] }
+        #expect(start.alphaValue == 1)
+        try await wait { flying(in: content) == nil }
+        #expect(overview.superview == nil && content.focusedPaneView?.alphaValue == 1)
+
+        // Closed before it was on view: nothing flies.
+        controller.togglePaneOverview(nil)
+        content.closeOverview()
+        #expect(flying(in: content) == nil && content.overview == nil)
+
+        // A window resized meanwhile ends it.
+        controller.togglePaneOverview(nil)
+        try await wait { flying(in: content)?.flights.isEmpty == false }
+        controller.window?.setContentSize(NSSize(width: 900, height: 700))
+        controller.window?.layoutIfNeeded()
+        try await wait { flying(in: content) == nil }
+        #expect(content.overview != nil && content.focusedPaneView?.alphaValue == 1)
+    }
+
+    /// SwiftTerm draws a copy of the screen that stands still while the
+    /// pane is hidden.
+    @Test func aPanesPictureIsOfItsScreenNow() throws {
+        let settings = AppSettings.forTesting()
+        defer { settings.removeTestDefaults() }
+        let f = try fixture(sessions: 1, settings: settings)
+        let pane = try #require(f.registry.paneView(for: f.sessions[0]))
+        let before = try #require(pane.picture()?.dataProvider?.data)
+        pane.controller.surface.feed(Array("hello".utf8)[...])
+        #expect(try #require(pane.picture()?.dataProvider?.data) != before)
     }
 
     /// As the app delegate connects them.

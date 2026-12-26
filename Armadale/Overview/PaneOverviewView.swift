@@ -34,11 +34,15 @@ struct PaneOverviewView: View {
                 model.show(room: new.room, backingScale: new.scale, isDark: new.isDark)
             }
         }
+        .coordinateSpace(.named(Self.space))
         .background { Color.clear.contentShape(.rect).onTapGesture(perform: close) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Pane Overview")
         .accessibilityAction(.escape, close)
     }
+
+    /// The whole overview's coordinates.
+    nonisolated static let space = "overview"
 
     /// What every picture depends on, apart from its pane.
     private struct Drawing: Equatable {
@@ -91,7 +95,8 @@ struct PaneOverviewView: View {
                     ForEach(entries[start..<min(start + layout.columns, entries.count)]) { entry in
                         PaneOverviewCard(
                             entry: entry, picture: model.pictures[entry.id], room: layout.card,
-                            isSelected: model.selection == entry.id)
+                            isSelected: model.selection == entry.id, isInFlight: model.inFlight.contains(entry.id),
+                            moved: { model.cardFrames[entry.id] = $0 })
                             .id(entry.id)
                             .onContinuousHover { phase in
                                 if case .active = phase { pointerMoved(over: entry.id) }
@@ -119,8 +124,11 @@ private struct PaneOverviewCard: View {
     let picture: PaneOverviewModel.Picture?
     let room: CGSize
     let isSelected: Bool
+    let isInFlight: Bool
+    /// Where the picture's room is, in ``PaneOverviewView/space``.
+    let moved: (CGRect) -> Void
 
-    private static let radius: CGFloat = 8
+    private static let radius = PaneOverviewLayout.cornerRadius
 
     var body: some View {
         VStack(spacing: 0) {
@@ -137,7 +145,9 @@ private struct PaneOverviewCard: View {
                         .opacity(isSelected ? 1 : 0)
                 }
                 .shadow(color: .black.opacity(0.22), radius: 8, y: 3)
+                .opacity(isInFlight ? 0 : 1)
                 .frame(width: room.width, height: room.height)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(PaneOverviewView.space)) } action: { moved($0) }
             VStack(spacing: 1) {
                 HStack(spacing: 4) {
                     StatusGlyph(status: entry.status)
@@ -166,7 +176,7 @@ private struct PaneOverviewCard: View {
                 .resizable()
                 .interpolation(.high)
                 .aspectRatio(contentMode: .fit)
-                .padding(4)
+                .padding(PaneOverviewLayout.picturePadding)
                 .background(Color(terminal: picture.background))
                 .clipShape(.rect(cornerRadius: Self.radius))
         } else {

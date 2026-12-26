@@ -28,6 +28,8 @@ final class PaneOverviewModel {
     /// drawn again.
     struct Picture {
         var image: CGImage
+        /// What it shows, in points at the terminal's own size.
+        var size: CGSize
         var background: TerminalColor
         fileprivate var source: Source
     }
@@ -44,6 +46,12 @@ final class PaneOverviewModel {
     /// into view; the pointer's selection is where it is looking already.
     private(set) var keyboardSelections = 0
     private(set) var pictures: [SessionID: Picture] = [:]
+    /// The panes whose thumbnails are on their way to or from the panes'
+    /// places (``PaneOverviewTransition``) and so not in their cards.
+    var inFlight: Set<SessionID> = []
+    /// Where the view shows each card's picture, in its own coordinates
+    /// (origin at the top left), scrolled as it is.
+    @ObservationIgnored var cardFrames: [SessionID: CGRect] = [:]
 
     /// The room a picture has, zero until the view is laid out.
     @ObservationIgnored private var room = CGSize.zero
@@ -147,6 +155,12 @@ final class PaneOverviewModel {
         }
     }
 
+    /// Goes on after ``stop()``, with the pane now focused selected.
+    func resume() {
+        selection = model.focusedSessionID(in: workspaceID) ?? selection
+        show(room: room, backingScale: backingScale, isDark: isDark)
+    }
+
     func stop() {
         refreshing?.cancel()
         refreshing = nil
@@ -174,7 +188,7 @@ final class PaneOverviewModel {
         let fit = min(room.width / size.width, room.height / size.height, 1)
         guard let image = renderer.image(of: capture, appearance: source.appearance, pixelsPerPoint: fit * backingScale)
         else { return false }
-        pictures[id] = Picture(image: image, background: source.appearance.theme.background, source: source)
+        pictures[id] = Picture(image: image, size: size, background: source.appearance.theme.background, source: source)
         return true
     }
 }

@@ -126,8 +126,20 @@ final class PaneView: NSView {
     }
 
     /// Below the header, inside the padding (``PaneCardStyle/terminalInsets``).
-    private var terminalFrame: NSRect {
+    var terminalFrame: NSRect {
         PaneCardStyle.terminalFrame(in: bounds)
+    }
+
+    /// The whole pane as it is now, header and border included.
+    func picture() -> CGImage? {
+        guard bounds.width >= 1, bounds.height >= 1, let bitmap = bitmapImageRepForCachingDisplay(in: bounds) else { return nil }
+        // SwiftTerm draws from a copy of the screen that its frame clock
+        // refreshes, which stands still while the pane is hidden. Being
+        // given a frame, even the one it has, refreshes the copy at once.
+        let terminal = controller.surface.view
+        terminal.setFrameSize(terminal.frame.size)
+        cacheDisplay(in: bounds, to: bitmap)
+        return bitmap.cgImage
     }
 
     /// Puts a terminal view at the bottom of the pane, inside the padding.
