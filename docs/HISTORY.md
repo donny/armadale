@@ -3710,6 +3710,22 @@ SwiftUI view in a tab view controller does get `onDisappear` on a switch
 accent, so the palette's selected row now has a list selection's darker
 fill, `selectedContentBackgroundColor`, for yellow's sake.
 
+## December 26, 2026: full screen, Increase Contrast, and the rest of the walk
+
+Checked live on a test build. Full screen: the palette and the Activity
+list open, take ⌘W and Escape, replace one another and give the keyboard
+back, as in a window. Going to another app closes the palette, and the
+workspace window has the keyboard on return. Increase Contrast, without
+the system setting (the high-contrast appearances, and the workspace's
+answer replaced in the test process): pane outlines, the focus border, tab
+edges and glyphs all gain as designed, light and dark.
+
+The walk went on through the dialog, a split and a new tab group; two
+texts changed ("40%", and what the chooser says of the dialog). Rex's
+pictures were looked at for comparison; tecolot.com shows none of its app.
+Taken from neither: Rex dims unfocused panes, which the owner decided
+against here; its list by status is Activity.
+
 ---
 
 # Part 2: the history of each design section

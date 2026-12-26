@@ -129,7 +129,7 @@ enum ActivityList {
             case nil: return ""
             }
         case .running, .working:
-            let percent = progress?.percent.map { " \($0) %" } ?? ""
+            let percent = progress?.percent.map { " \($0)%" } ?? ""
             switch progress?.state {
             case .working?: return percent.isEmpty ? "" : percent.trimmingCharacters(in: .whitespaces)
             case .paused?: return "Paused" + (percent.isEmpty ? "" : " at" + percent)

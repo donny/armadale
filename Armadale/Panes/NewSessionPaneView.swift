@@ -16,7 +16,7 @@ struct NewSessionPaneView: View {
     var focusPane: () -> Void = {}
 
     /// Below the starters, where the favorites will be.
-    static let startersHint = "New Session… has more choices, and saves the ones you use as favorites."
+    static let startersHint = "New Session… lets you choose a folder or a host, and save a favorite."
 
     var body: some View {
         GeometryReader { proxy in

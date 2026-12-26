@@ -62,8 +62,8 @@ struct ActivityTests {
         #expect(note(.ended, exit: 2) == "Exited with status 2")
         #expect(note(.ended, exit: .signaled(15)) == "Ended by signal 15")
         #expect(note(.running) == "")
-        #expect(note(.working, progress: .init(state: .working, percent: 42)) == "42 %")
-        #expect(note(.running, progress: .init(state: .paused, percent: 10)) == "Paused at 10 %")
+        #expect(note(.working, progress: .init(state: .working, percent: 42)) == "42%")
+        #expect(note(.running, progress: .init(state: .paused, percent: 10)) == "Paused at 10%")
         #expect(note(.running, progress: .init(state: .failed)) == "Reported an error")
     }
 
