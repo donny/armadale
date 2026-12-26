@@ -101,7 +101,11 @@ struct CommandPaletteTests {
         #expect(catalog.workspaces().isEmpty, "the workspace in front is not somewhere to go")
         _ = model.newWorkspace(name: "API")
         #expect(catalog.workspaces().map(\.title) == ["API"])
-        #expect(catalog.settings().count == SettingsWindowController.Tab.allCases.count)
+        #expect(catalog.settings().count == SettingsWindowController.Tab.allCases.count + SettingsEntry.all.count)
+        var themed = catalog
+        themed.themes = ThemeCatalog.builtIns
+        #expect(themed.settings().contains { $0.title == "Use Nord Theme" })
+        #expect(Set(themed.settings().map(\.id)).count == themed.settings().count)
     }
 
     @Test func aFavoriteStartsInTheEmptyPaneElseInANewTab() throws {

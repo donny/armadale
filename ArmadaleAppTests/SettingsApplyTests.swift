@@ -228,10 +228,10 @@ struct SettingsApplyTests {
         let model = AppModel(defaultWorkingDirectory: "/")
         let controller = SettingsWindowController(model: model, settings: settings)
         #expect(controller.selectedTab == .profiles)
-        #expect(controller.window?.toolbarStyle == .preference)
         controller.show(.appearance)
         #expect(settings.preferences.settingsTab == "appearance")
-        #expect(abs((controller.window?.contentLayoutRect.height ?? 0) - SettingsWindowController.Tab.appearance.contentSize.height) < 1)
+        #expect(controller.window?.frame.size == SettingsWindowController.contentSize)
+        #expect(controller.window?.title == "Settings", "whichever tab is shown")
         controller.window?.close()
     }
 

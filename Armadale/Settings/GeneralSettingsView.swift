@@ -8,6 +8,7 @@ import SwiftUI
 struct GeneralSettingsView: View {
     @Bindable var preferences: Preferences
     @Bindable var updates: UpdateSettings
+    var navigation: SettingsNavigation?
 
     var body: some View {
         Form {
@@ -18,7 +19,7 @@ struct GeneralSettingsView: View {
                 Toggle("Play sound", isOn: $preferences.notificationPlaysSound)
                     .disabled(!preferences.notifyOnAttention)
             } header: {
-                Text("Notifications")
+                Text("Notifications").id(SettingsAnchor.notifications)
             } footer: {
                 Text("A pane needs attention when its program rings the bell or posts a notification while you aren’t looking at it. Its tab shows ◐, and the Dock icon counts them. Armadale asks for permission to show notifications the first time it has one to show.")
                     .font(.callout)
@@ -26,6 +27,7 @@ struct GeneralSettingsView: View {
             }
             Section {
                 Toggle("Ask before closing a pane with a running process", isOn: $preferences.confirmClosingRunningSession)
+                    .id(SettingsAnchor.closing)
                 Picker("When quitting with running sessions", selection: $preferences.quitWithRunningSessions) {
                     ForEach(Preferences.QuitWithRunningSessions.allCases, id: \.self) { choice in
                         Text(choice.title).tag(choice)
@@ -40,7 +42,7 @@ struct GeneralSettingsView: View {
                 Toggle(UpdateText.automaticChecks, isOn: $updates.automaticallyChecks)
                     .disabled(!updates.isOn)
             } header: {
-                Text(UpdateText.settingsHeader)
+                Text(UpdateText.settingsHeader).id(SettingsAnchor.updates)
             } footer: {
                 Text(updates.isOn ? UpdateText.whatACheckSends : UpdateText.offInThisRun)
                     .font(.callout)
@@ -48,6 +50,7 @@ struct GeneralSettingsView: View {
             }
         }
         .formStyle(.grouped)
+        .modifier(SettingsScroll(navigation: navigation))
     }
 }
 

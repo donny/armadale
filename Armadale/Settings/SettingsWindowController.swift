@@ -2,9 +2,10 @@ import AppKit
 import ArmadaleCore
 import SwiftUI
 
-/// Armadale › Settings… (⌘,): one window, with the standard toolbar of
-/// settings tabs (General, Appearance, Profiles, Hosts), each a SwiftUI
-/// view. The app keeps a single instance; the window remembers where it was
+/// Armadale › Settings… (⌘,): one window, with a sidebar of the settings
+/// tabs (General, Appearance, Profiles, Hosts) under a search field
+/// (``SettingsSidebar``), each tab a SwiftUI view. The app keeps a single
+/// instance; the window remembers where it was
 /// and which tab was shown (in ``Preferences``; a saved tab that no longer
 /// exists opens General: "shortcuts", which moved to Help › Keyboard
 /// Shortcuts, and "favorites", whose favorites are managed in the New
@@ -31,20 +32,14 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSMe
             case .hosts: "network"
             }
         }
-
-        /// Each tab's content size; the window resizes to it, keeping its top edge.
-        var contentSize: NSSize {
-            switch self {
-            case .general: NSSize(width: 620, height: 640)
-            case .appearance: NSSize(width: 620, height: 640)
-            case .profiles: NSSize(width: 780, height: 560)
-            case .hosts: NSSize(width: 780, height: 600)
-            }
-        }
     }
 
+    /// The window's content, the same for every tab.
+    static let contentSize = NSSize(width: 940, height: 640)
+    static let sidebarWidth: CGFloat = 200
+
     private let settings: AppSettings
-    private let tabs: SettingsTabViewController
+    let navigation: SettingsNavigation
     /// Called when the window closes (in menu bar mode the app delegate
     /// then gives up being the active app).
     var onClose: (() -> Void)?
@@ -54,41 +49,36 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSMe
         updates: UpdateSettings = UpdateSettings()
     ) {
         self.settings = settings
-        // Read first: adding the tabs selects the first one, which is recorded.
-        let saved = settings.preferences.settingsTab.flatMap(Tab.init(rawValue:)) ?? .general
-        let tabs = SettingsTabViewController(preferences: settings.preferences)
-        self.tabs = tabs
-        tabs.tabStyle = .toolbar
-        // The window is "Settings" whichever tab is shown (Window menu, accessibility).
-        tabs.canPropagateSelectedChildViewControllerTitle = false
-        for tab in Tab.allCases {
-            let root: AnyView = switch tab {
-            case .general: AnyView(GeneralSettingsView(preferences: settings.preferences, updates: updates))
-            case .appearance: AnyView(AppearanceSettingsView(settings: settings, model: model))
-            case .profiles: AnyView(ProfilesSettingsView(model: model))
-            case .hosts: AnyView(HostsSettingsView(model: model, tools: hostTools))
-            }
-            let hosting = NSHostingController(rootView: root.frame(width: tab.contentSize.width, height: tab.contentSize.height))
-            hosting.sizingOptions = []
-            hosting.view.frame.size = tab.contentSize
-            let item = NSTabViewItem(viewController: hosting)
-            item.identifier = tab.rawValue
-            item.label = tab.title
-            item.image = NSImage(systemSymbolName: tab.symbol, accessibilityDescription: tab.title)
-            tabs.addTabViewItem(item)
-        }
+        let preferences = settings.preferences
+        let navigation = SettingsNavigation(tab: preferences.settingsTab.flatMap(Tab.init(rawValue:)) ?? .general)
+        navigation.onSelectTab = { preferences.settingsTab = $0.rawValue }
+        self.navigation = navigation
+
+        let sidebar = NSHostingController(rootView: SettingsSidebar(navigation: navigation))
+        sidebar.sizingOptions = []
+        let sidebarItem = NSSplitViewItem(sidebarWithViewController: sidebar)
+        sidebarItem.minimumThickness = Self.sidebarWidth
+        sidebarItem.maximumThickness = Self.sidebarWidth
+        sidebarItem.canCollapse = false
+        let detail = NSHostingController(rootView: SettingsDetail(
+            navigation: navigation, settings: settings, model: model, hostTools: hostTools, updates: updates))
+        detail.sizingOptions = []
+        let split = NSSplitViewController()
+        split.addSplitViewItem(sidebarItem)
+        split.addSplitViewItem(NSSplitViewItem(viewController: detail))
+
         let window = NSWindow(
-            contentRect: NSRect(origin: .zero, size: Tab.general.contentSize),
-            styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: true)
-        window.contentViewController = tabs
+            contentRect: NSRect(origin: .zero, size: Self.contentSize),
+            styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView], backing: .buffered, defer: true)
+        window.contentViewController = split
+        window.setContentSize(Self.contentSize)
         window.title = "Settings"
-        window.toolbarStyle = .preference
+        window.toolbar = NSToolbar(identifier: "Settings")
+        window.toolbarStyle = .unified
         window.isReleasedWhenClosed = false
         window.identifier = NSUserInterfaceItemIdentifier("settings")
         super.init(window: window)
         window.delegate = self
-        tabs.selectedTabViewItemIndex = Tab.allCases.firstIndex(of: saved) ?? 0
-        tabs.resizeWindow(animated: false)
         placeWindow()
     }
 
@@ -97,16 +87,14 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSMe
         fatalError("init(coder:) is not supported")
     }
 
-    /// The tab shown (for tests).
-    var selectedTab: Tab? {
-        tabs.tabViewItems.indices.contains(tabs.selectedTabViewItemIndex)
-            ? (tabs.tabViewItems[tabs.selectedTabViewItemIndex].identifier as? String).flatMap(Tab.init(rawValue:))
-            : nil
-    }
+    /// The tab shown.
+    var selectedTab: Tab { navigation.tab }
 
-    func show(_ tab: Tab? = nil) {
-        if let tab, let index = Tab.allCases.firstIndex(of: tab) {
-            tabs.selectedTabViewItemIndex = index
+    /// Shows the window, on `tab` (scrolled to `anchor`) or the last one.
+    func show(_ tab: Tab? = nil, at anchor: SettingsAnchor? = nil) {
+        if let tab {
+            navigation.query = ""
+            navigation.show(tab, at: anchor)
         }
         showWindow(nil)
         window?.makeKeyAndOrderFront(nil)
@@ -146,38 +134,27 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSMe
     }
 }
 
-/// Toolbar-style tabs that remember the selected tab and fit the window
-/// to each one.
-@MainActor
-private final class SettingsTabViewController: NSTabViewController {
-    private let preferences: Preferences
+/// The selected settings tab.
+private struct SettingsDetail: View {
+    let navigation: SettingsNavigation
+    let settings: AppSettings
+    let model: AppModel
+    let hostTools: HostTools
+    let updates: UpdateSettings
 
-    init(preferences: Preferences) {
-        self.preferences = preferences
-        super.init(nibName: nil, bundle: nil)
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) is not supported")
-    }
-
-    override func tabView(_ tabView: NSTabView, didSelect tabViewItem: NSTabViewItem?) {
-        super.tabView(tabView, didSelect: tabViewItem)
-        if let id = tabViewItem?.identifier as? String { preferences.settingsTab = id }
-        resizeWindow(animated: view.window?.isVisible ?? false)
-    }
-
-    /// Sizes the window to the selected tab's content, keeping its top edge.
-    func resizeWindow(animated: Bool) {
-        guard tabViewItems.indices.contains(selectedTabViewItemIndex),
-              let id = tabViewItems[selectedTabViewItemIndex].identifier as? String,
-              let tab = SettingsWindowController.Tab(rawValue: id),
-              let window = view.window
-        else { return }
-        let content = window.contentRect(forFrameRect: window.frame)
-        var frame = window.frameRect(forContentRect: NSRect(origin: content.origin, size: tab.contentSize))
-        frame.origin.y = window.frame.maxY - frame.height
-        window.setFrame(frame, display: true, animate: animated)
+    var body: some View {
+        Group {
+            switch navigation.tab {
+            case .general:
+                GeneralSettingsView(preferences: settings.preferences, updates: updates, navigation: navigation)
+            case .appearance:
+                AppearanceSettingsView(settings: settings, model: model, navigation: navigation)
+            case .profiles:
+                ProfilesSettingsView(model: model)
+            case .hosts:
+                HostsSettingsView(model: model, tools: hostTools)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

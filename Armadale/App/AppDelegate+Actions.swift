@@ -25,7 +25,7 @@ extension AppDelegate {
     }
 
     /// The Settings window on `tab`, or on the one shown last.
-    func showSettings(tab: SettingsWindowController.Tab?) {
+    func showSettings(tab: SettingsWindowController.Tab?, at anchor: SettingsAnchor? = nil) {
         if settingsWindowController == nil {
             let registry = registry
             settingsWindowController = SettingsWindowController(
@@ -40,7 +40,7 @@ extension AppDelegate {
         }
         NSApp.unhide(nil) // hidden after Settings closed in menu bar mode
         updateSettings.refresh()
-        settingsWindowController?.show(tab)
+        settingsWindowController?.show(tab, at: anchor)
         AppActivation.bringForward()
     }
 

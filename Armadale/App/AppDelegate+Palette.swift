@@ -29,7 +29,12 @@ extension AppDelegate {
         var catalog = PaletteCatalog(model: model, registry: registry, workspaceID: controller?.workspaceID)
         catalog.reveal = { [weak self] in self?.attention.reveal($0) }
         catalog.showWorkspace = { [weak self] in self?.showWorkspace($0) }
-        catalog.showSettings = { [weak self] in self?.showSettings(tab: $0) }
+        catalog.showSettings = { [weak self] in self?.showSettings(tab: $0, at: $1) }
+        catalog.themes = settings.themes.all
+        catalog.chooseTheme = { [settings] theme in
+            let isDark = NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            settings.preferences.setTheme(theme.id, isDark: isDark)
+        }
         catalog.performMenuItem = { item in
             guard let action = item.action else { return }
             NSApp.sendAction(action, to: item.target, from: item)

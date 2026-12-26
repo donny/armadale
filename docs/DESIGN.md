@@ -2788,13 +2788,14 @@ WorkspaceWindowController (NSWindowController, one per open workspace;
   Keyboard Shortcuts** (below), not in Settings: Settings is for what can
   be changed, and Armadale has no shortcut editor (section 9).
   `SettingsWindowController` (one instance, owned by the app delegate,
-  opened by ⌘,) hosts an `NSTabViewController` with `tabStyle = .toolbar`
-  whose items are `NSHostingController`s of the SwiftUI tab views, rather
-  than a SwiftUI `TabView`: outside a SwiftUI `Settings` scene a `TabView`
-  does not produce the standard toolbar of settings tabs, and
-  `NSTabViewController` does. The window (`toolbarStyle = .preference`)
-  resizes to each tab (General is 620 × 640 pt), keeping its top edge,
-  and remembers its position
+  opened by ⌘,) is a split view of 940 × 640 pt: a sidebar of 200 pt with
+  a search field over the four tabs (`SettingsSidebar`), and the selected
+  tab, a SwiftUI view (`SettingsNavigation` holds what is shown). The
+  window's title is "Settings" on every tab. **Search** (⌘F, or typing when
+  the window opens) lists the settings that match (`SettingsEntry.all`, a
+  table by hand: a new setting gets its entry there); choosing one, or
+  Return for the first, shows its tab scrolled to its section
+  (`SettingsAnchor`). Escape clears it. The window remembers its position
   and last tab in preferences (not with `setFrameAutosaveName`, which
   would write to the standard defaults even when a test suite is in use).
   - **Preferences** (`Settings/Preferences.swift`) is a typed,
@@ -2833,10 +2834,17 @@ WorkspaceWindowController (NSWindowController, one per open workspace;
     comments, quotes and missing `#` are accepted, bad lines are reported,
     other keys ignored. Importing the same name again replaces it. An
     unknown theme ID falls back to Armadale Light or Dark.
-  - Appearance offers a popup of installed fixed-pitch families (regular
-    face, SF Mono first) plus the system font panel, a size stepper, the
-    theme pickers with a preview, Import Ghostty Theme…, cursor shape and
-    blink, and the renderer picker.
+  - Appearance offers the theme browser with a sample above it, Import
+    Ghostty Theme…, a popup of installed fixed-pitch families (regular
+    face, SF Mono first) plus the system font panel, a size stepper,
+    cursor shape and blink, and the renderer picker.
+  - The **theme browser** (`ThemeBrowser`) shows every theme as a card in
+    its own colours, those made for the appearance being chosen first. A
+    click uses the theme at once in every pane on Default; the sample shows
+    the one under the pointer. With different themes for light and dark, a
+    segmented control says which of the two is being chosen, at first the
+    one in use. An imported theme's card has Remove in its context menu,
+    beside the Remove menu below. Over 12 themes there is a filter field.
   - Profiles: list with add / duplicate / delete (built-ins cannot be
     deleted) and an editor (name, SF Symbol icon with preview, kind,
     program, arguments one per line, environment table); edits go through
