@@ -162,8 +162,10 @@ final class AttentionCenter {
         tracker.needsAttention(session) ? notes[session] : nil
     }
 
+    static let bellText = "Rang the bell"
+
     private static func text(of signal: AttentionSignal) -> String {
-        guard case .notification(let title, let body) = signal else { return "Rang the bell" }
+        guard case .notification(let title, let body) = signal else { return bellText }
         // A program's text: of any length, and with any line breaks.
         let said = [title, body]
             .map { $0.prefix(maximumNoteLength).split(whereSeparator: \.isWhitespace).joined(separator: " ") }

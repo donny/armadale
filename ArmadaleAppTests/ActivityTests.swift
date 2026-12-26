@@ -218,6 +218,21 @@ struct ActivityTests {
         #expect(closed == 1)
         let panel = PalettePanel(palette: PaletteModel(items: [], recents: [])) { closed += 1 }
         #expect(panel.tryToPerform(close, with: nil))
+        // AppKit asks the target whether the item is enabled.
+        let item = NSMenuItem(title: "", action: close, keyEquivalent: "")
+        for target in [controller, panel] as [NSResponder] {
+            #expect((target as? any NSMenuItemValidation)?.validateMenuItem(item) ?? true)
+            #expect((target as? any NSUserInterfaceValidations)?.validateUserInterfaceItem(item) ?? true)
+        }
         #expect(closed == 2)
+    }
+
+    @Test func aLostConnectionIsSaidWithWhatWasAsked() {
+        func note(_ status: SessionStatus, _ attention: String?) -> String {
+            ActivityList.note(status: status, exit: nil, progress: nil, attention: attention)
+        }
+        #expect(note(.disconnected, "Approve the edit?") == "Disconnected: Approve the edit?")
+        #expect(note(.unavailable, "Approve the edit?") == "Can’t be reached: Approve the edit?")
+        #expect(note(.disconnected, AttentionCenter.bellText) == note(.disconnected, nil))
     }
 }

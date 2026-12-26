@@ -46,7 +46,7 @@ struct ActivityEntry: Identifiable, Hashable, Sendable {
     /// What it said or what became of it; empty when there is nothing to say.
     var note: String
     var percent: Int?
-    /// When it asked for attention.
+    /// When it first asked for attention.
     var since: Date?
 }
 
@@ -116,8 +116,11 @@ enum ActivityList {
     ) -> String {
         switch status {
         case .attention: return attention ?? ""
-        case .disconnected: return attention ?? "Disconnected; it may still be running"
-        case .unavailable: return attention ?? "Can’t be reached right now"
+        case .disconnected, .unavailable:
+            let state = status == .disconnected ? "Disconnected" : "Can’t be reached"
+            // What it asked is worth keeping; that it rang is not.
+            if let attention, attention != AttentionCenter.bellText { return "\(state): \(attention)" }
+            return status == .disconnected ? "Disconnected; it may still be running" : "Can’t be reached right now"
         case .pending: return "Starting"
         case .ended:
             switch exit {

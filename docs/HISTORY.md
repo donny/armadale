@@ -3675,7 +3675,7 @@ What mattered:
   way, on going to another tab.
 - A favorite started from the palette with Settings in front went to a
   workspace chosen at random, without showing it.
-- Text from programs is cut before it is searched or shown: an over-long
+- Titles are searched, and notes shown, only up to a limit: an over-long
   title made each keystroke in the palette slow (measured, 4,000
   characters: 18 ms optimized, 807 ms not).
 - 10 more tests, one of which follows OSC 9;4 from a program's output to
@@ -3696,6 +3696,19 @@ what to do (`SessionPlaceholderView.missingProgram`). Only a program that
 ends at once is recognized; one that exits with status 127 later has its
 output on screen. Seen live with zsh; bash, sh and fish by their wording in
 tests.
+
+## December 26, 2026: the fixes of the review, reviewed
+
+A second separate reviewer read the fixes of December 25: nothing above
+low. Fixed: a lost connection was no longer said when the session had also
+asked for something (now "Disconnected: Approve the edit?"); Settings ›
+Hosts, whose view now stays, went on saying "No Hosts" after a host came
+from the New Session dialog; the ⌘W test did not ask whether the menu item
+would be enabled. Of what the reviewer could not settle by reading: a
+SwiftUI view in a tab view controller does get `onDisappear` on a switch
+(tried apart); and `alternateSelectedControlTextColor` is white on every
+accent, so the palette's selected row now has a list selection's darker
+fill, `selectedContentBackgroundColor`, for yellow's sake.
 
 ---
 
