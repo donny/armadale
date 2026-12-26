@@ -553,18 +553,6 @@ From finished changes: not checked live, and found and not fixed
   offered keeps confirming the dialog, with the text as typed or with
   the alias ↓ highlighted (`docs/DESIGN.md` section 8, "New Host…").
 
-  **Found and not fixed** (neither from this step's code):
-  - A favorite row's help text is repeated in its accessibility help,
-    once per text or image in the row ("Start “Alpha”, Start “Alpha”,
-    Start “Alpha”"; twice in a compact row), so VoiceOver would read it
-    two or three times: `.help` on the row reaches each leaf and the
-    row combines its children. Older than this step (the row has had
-    both modifiers since step 10c).
-  - Two favorites can carry the same name: Save as Favorite… twice
-    from one pane gives two "Reporter on gamma.invalid in /private/tmp".
-    The form passes its proposed name as a name, and `addFavorite`
-    makes only a blank name unique (as Add to Favorites has since step
-    10b).
 - Help › Keyboard Shortcuts (October 29, 2026, c4e45e0). **Not checked
   live** (the Mac was not free): the window itself (Help › Keyboard
   Shortcuts, its size, ⌘W closing it, menu bar mode).

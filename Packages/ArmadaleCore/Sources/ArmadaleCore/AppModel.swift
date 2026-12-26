@@ -937,8 +937,9 @@ public final class AppModel {
     }
 
     /// Adds `favorite` at the end of the list and returns its ID (a new one
-    /// if its own is taken). The name is trimmed; a blank one becomes
-    /// ``proposedFavoriteName(for:)``, made unique.
+    /// if its own is taken). The name is trimmed; a blank one, or
+    /// the proposal itself, becomes ``proposedFavoriteName(for:)``, made
+    /// unique.
     @discardableResult
     public func addFavorite(_ favorite: Favorite) -> FavoriteID {
         var favorite = favorite
@@ -1000,8 +1001,9 @@ public final class AppModel {
 
     private func cleanedFavoriteName(_ name: String, request: SessionRequest, excluding id: FavoriteID?) -> String {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard trimmed.isEmpty else { return trimmed }
         let base = proposedFavoriteName(for: request)
+        // The form passes its proposal as the name when the user leaves it.
+        guard trimmed.isEmpty || trimmed == base else { return trimmed }
         let names = Set(favorites.filter { $0.id != id }.map(\.name))
         guard names.contains(base) else { return base }
         var n = 2

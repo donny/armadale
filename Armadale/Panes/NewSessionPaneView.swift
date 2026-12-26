@@ -233,8 +233,10 @@ private struct FavoriteChoiceRow: View {
             Divider()
             Button("Remove") { chooser.remove(id) }
         }
-        .help(help)
         .accessibilityElement(children: .combine)
+        // On the combined element: before it, each text and image would carry
+        // the help and VoiceOver would read it once for each.
+        .help(help)
         .accessibilityAddTraits(problem == nil ? .isButton : [])
         .accessibilityAction {
             guard problem == nil else { return }
