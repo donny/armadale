@@ -1,0 +1,44 @@
+import AppKit
+import ArmadaleCore
+
+/// View › Command Palette… (docs/DESIGN.md section 8, "Command palette").
+extension AppDelegate {
+    /// ⇧⌘P: opens the palette over the window in front, or closes it.
+    @objc func showCommandPalette(_ sender: Any?) {
+        if let palettePanel { return palettePanel.close() }
+        let window = NSApp.keyWindow ?? NSApp.mainWindow
+        // A sheet has a question open; the palette would act behind it.
+        guard window?.sheetParent == nil, window?.attachedSheet == nil else { return }
+        let palette = PaletteModel(
+            items: paletteCatalog(over: window).items(menu: NSApp.mainMenu),
+            recents: settings.preferences.paletteRecents)
+        palette.onChoose = { [weak self] item in
+            guard let self else { return }
+            self.settings.preferences.paletteRecents = PaletteModel.recents(
+                self.settings.preferences.paletteRecents, adding: item.id)
+            self.palettePanel?.close()
+            item.perform()
+        }
+        let panel = PalettePanel(palette: palette) { [weak self] in self?.palettePanel = nil }
+        palettePanel = panel
+        panel.present(over: window)
+    }
+
+    private func paletteCatalog(over window: NSWindow?) -> PaletteCatalog {
+        let controller = window?.windowController as? WorkspaceWindowController
+        var catalog = PaletteCatalog(model: model, registry: registry, workspaceID: controller?.workspaceID)
+        catalog.reveal = { [weak self] in self?.attention.reveal($0) }
+        catalog.showWorkspace = { [weak self] in self?.showWorkspace($0) }
+        catalog.showSettings = { [weak self] in self?.showSettings(tab: $0) }
+        catalog.performMenuItem = { item in
+            guard let action = item.action else { return }
+            NSApp.sendAction(action, to: item.target, from: item)
+        }
+        catalog.startFavorite = { [weak self, weak controller] favorite in
+            guard let self else { return }
+            let actions = controller?.actions ?? self.windowControllers.values.first?.actions
+            actions?.startFavorite(favorite)
+        }
+        return catalog
+    }
+}

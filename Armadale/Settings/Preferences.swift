@@ -35,6 +35,7 @@ final class Preferences {
         static let notifyOnlyForAgents = "notifyOnlyForAgents"
         static let notificationPlaysSound = "notificationPlaysSound"
         static let quitWithRunningSessions = "quitWithRunningSessions"
+        static let paletteRecents = "paletteRecents"
     }
 
     /// Settings › General, "When quitting with running sessions"
@@ -251,6 +252,14 @@ final class Preferences {
     var settingsTab: String? {
         get { defaults.string(forKey: Key.settingsTab) }
         set { defaults.set(newValue, forKey: Key.settingsTab) }
+    }
+
+    // MARK: Command palette
+
+    /// The identifiers of the palette's items chosen last, newest first.
+    var paletteRecents: [String] {
+        get { defaults.stringArray(forKey: Key.paletteRecents) ?? [] }
+        set { defaults.set(newValue, forKey: Key.paletteRecents) }
     }
 
     // MARK: Domain

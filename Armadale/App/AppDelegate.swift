@@ -20,6 +20,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
     var settingsWindowController: SettingsWindowController?
     var shortcutsWindowController: ShortcutsWindowController?
     var acknowledgementsWindowController: AcknowledgementsWindowController?
+    /// The command palette while it is open.
+    var palettePanel: PalettePanel?
     /// A session controller for every session in the model, and the pane
     /// views of those shown so far.
     let registry: SessionRegistry

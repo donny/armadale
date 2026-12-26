@@ -73,10 +73,10 @@ extension AppDelegate {
         return windowControllers.first { $0.value.window === owner }?.key
     }
 
-    /// The window a sheet (or a sheet of a sheet) is attached to; `window`
-    /// itself if it is not a sheet.
+    /// The window a sheet (or a sheet of a sheet) is attached to, or the
+    /// command palette was opened over; else `window` itself.
     static func sheetOwner(of window: NSWindow) -> NSWindow {
-        var owner = window
+        var owner = (window as? PalettePanel)?.parent ?? window
         while let parent = owner.sheetParent { owner = parent }
         return owner
     }

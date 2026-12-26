@@ -43,6 +43,7 @@ struct ShortcutTableTests {
         #expect(shortcut("Respawn All Ended") == "⌥⌘R")
         #expect(shortcut("Redo") == "⇧⌘Z")
         #expect(shortcut("Next Pane Needing Attention") == "⌃⌘A")
+        #expect(shortcut("Command Palette…") == "⇧⌘P")
     }
 
     /// The eighteen numbered commands are out of the Window menu but keep

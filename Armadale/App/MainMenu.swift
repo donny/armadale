@@ -85,6 +85,9 @@ enum MainMenu {
 
         // View
         let view = submenu("View", in: main)
+        view.addItem(withTitle: "Command Palette…", action: #selector(AppDelegate.showCommandPalette(_:)),
+                     keyEquivalent: "p").keyEquivalentModifierMask = [.command, .shift]
+        view.addItem(.separator())
         view.addItem(withTitle: "Toggle Sidebar",
                      action: #selector(NSSplitViewController.toggleSidebar(_:)), keyEquivalent: "s")
             .keyEquivalentModifierMask = [.command, .control]

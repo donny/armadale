@@ -21,6 +21,11 @@ extension AppDelegate {
     /// Armadale › Settings… (⌘,): the one Settings window.
     /// It opens on the tab shown last.
     @objc func showSettings(_ sender: Any?) {
+        showSettings(tab: nil)
+    }
+
+    /// The Settings window on `tab`, or on the one shown last.
+    func showSettings(tab: SettingsWindowController.Tab?) {
         if settingsWindowController == nil {
             let registry = registry
             settingsWindowController = SettingsWindowController(
@@ -35,7 +40,7 @@ extension AppDelegate {
         }
         NSApp.unhide(nil) // hidden after Settings closed in menu bar mode
         updateSettings.refresh()
-        settingsWindowController?.show()
+        settingsWindowController?.show(tab)
         AppActivation.bringForward()
     }
 
