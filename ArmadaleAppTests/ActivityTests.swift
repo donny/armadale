@@ -150,4 +150,17 @@ struct ActivityTests {
         #expect(items.suffix(2).map(\.itemIdentifier) == [.commandPalette, .activity])
         controller.window?.close()
     }
+
+    @Test func aSidebarRowSpeaksOnlyWhenThereIsSomethingToSay() throws {
+        let f = try fixture(sessions: 2)
+        defer { f.settings.removeTestDefaults() }
+        #expect(ActivityList.tabNote(of: f.sessions, registry: f.registry) == nil, "starting is not worth a line")
+        f.attention.signal(.notification(title: "Claude", body: "Approve the edit?"), from: f.sessions[1])
+        let note = ActivityList.tabNote(of: f.sessions, registry: f.registry)
+        #expect(note?.status == .attention)
+        #expect(note?.text == "Claude: Approve the edit?", "from the pane whose status the row shows")
+        #expect(ActivityList.tabNote(of: [f.sessions[0]], registry: f.registry) == nil)
+        #expect(ActivityList.tabNote(of: [], registry: f.registry) == nil)
+    }
+
 }

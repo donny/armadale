@@ -127,16 +127,27 @@ struct PaneCardTests {
             #expect(border.kind == .hairline)
             #expect(border.width == 0.5)
             let c = components(border.color, in: .aqua)
-            #expect(abs(c[0] - 0x10 / 255) < 0.01 && abs(c[3] - 0.12) < 0.001, "the theme's foreground at 12 %")
+            #expect(abs(c[0] - 0x10 / 255) < 0.01 && abs(c[3] - 0.16) < 0.001, "the theme's foreground at 16 %")
         }
         let onDark = components(PaneCardStyle.border(for: .alone, foreground: lightForeground).color, in: .darkAqua)
-        #expect(abs(onDark[0] - 0xf0 / 255) < 0.01 && abs(onDark[3] - 0.12) < 0.001, "a light edge on a dark card")
+        #expect(abs(onDark[0] - 0xf0 / 255) < 0.01 && abs(onDark[3] - 0.16) < 0.001, "a light edge on a dark card")
 
         let focused = PaneCardStyle.border(for: .focused, foreground: darkForeground)
         #expect(focused.kind == .focus)
-        #expect(focused.width == 1.5)
+        #expect(focused.width == 2)
         for appearance in [NSAppearance.Name.aqua, .darkAqua] {
-            #expect(abs(components(focused.color, in: appearance)[3] - 0.55) < 0.001, "the accent at 55 % in \(appearance)")
+            #expect(abs(components(focused.color, in: appearance)[3] - 0.9) < 0.001, "the accent at 90 % in \(appearance)")
+        }
+    }
+
+    @Test func increasedContrastStrengthensBothBorders() {
+        let foreground = TerminalColor(hex: 0xf0f0f0)
+        for style in [PaneView.FocusStyle.alone, .unfocused, .focused] {
+            let standard = PaneCardStyle.border(for: style, foreground: foreground)
+            let increased = PaneCardStyle.border(for: style, foreground: foreground, increasedContrast: true)
+            #expect(increased.kind == standard.kind)
+            #expect(increased.width > standard.width)
+            #expect(increased.color.alphaComponent > standard.color.alphaComponent)
         }
     }
 

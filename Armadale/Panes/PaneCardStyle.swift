@@ -61,7 +61,9 @@ enum PaneCardStyle {
     static let headerButtonSize = NSSize(width: 24, height: 20)
     /// Strengths of the theme foreground in the header.
     static let titleOpacity: Double = 0.7
-    static let directoryOpacity: Double = 0.55
+    /// The title of the focused card, and of one alone on screen.
+    static let focusedTitleOpacity: Double = 1
+    static let directoryOpacity: Double = 0.6
     /// The "…" button, at rest and under the pointer.
     static let headerButtonOpacity: Double = 0.55
     static let headerButtonHoverOpacity: Double = 1
@@ -221,16 +223,27 @@ enum PaneCardStyle {
     }
 
     static let hairlineWidth: CGFloat = 0.5
-    static let hairlineOpacity: CGFloat = 0.12
-    static let focusWidth: CGFloat = 1.5
-    static let focusOpacity: CGFloat = 0.55
+    static let hairlineOpacity: CGFloat = 0.16
+    static let focusWidth: CGFloat = 2
+    static let focusOpacity: CGFloat = 0.9
+    /// With Increase Contrast.
+    static let contrastHairlineWidth: CGFloat = 1
+    static let contrastHairlineOpacity: CGFloat = 0.5
+    static let contrastFocusWidth: CGFloat = 3
 
-    static func border(for style: PaneView.FocusStyle, foreground: TerminalColor) -> Border {
+    static func border(
+        for style: PaneView.FocusStyle, foreground: TerminalColor, increasedContrast: Bool = false
+    ) -> Border {
         switch style {
         case .alone, .unfocused:
-            Border(kind: .hairline, width: hairlineWidth, color: nsColor(foreground).withAlphaComponent(hairlineOpacity))
+            Border(
+                kind: .hairline, width: increasedContrast ? contrastHairlineWidth : hairlineWidth,
+                color: nsColor(foreground)
+                    .withAlphaComponent(increasedContrast ? contrastHairlineOpacity : hairlineOpacity))
         case .focused:
-            Border(kind: .focus, width: focusWidth, color: NSColor.controlAccentColor.withAlphaComponent(focusOpacity))
+            Border(
+                kind: .focus, width: increasedContrast ? contrastFocusWidth : focusWidth,
+                color: NSColor.controlAccentColor.withAlphaComponent(increasedContrast ? 1 : focusOpacity))
         }
     }
 
@@ -240,7 +253,9 @@ enum PaneCardStyle {
     static func apply(
         to card: NSView, overlay: NSView, style: PaneView.FocusStyle, theme: TerminalTheme
     ) {
-        let border = border(for: style, foreground: theme.foreground)
+        let border = border(
+            for: style, foreground: theme.foreground,
+            increasedContrast: NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast)
         card.effectiveAppearance.performAsCurrentDrawingAppearance {
             if let layer = card.layer {
                 layer.cornerRadius = cornerRadius

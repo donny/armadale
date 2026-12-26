@@ -145,6 +145,13 @@ arrow keys and Full Keyboard Access do not reach sidebar rows; each row is
 an accessibility button whose default action acts on it, with a Rename
 action, for VoiceOver.
 
+**A tab row's second line** (`ActivityList.tabNote`, unit-tested) is what
+the pane behind the row's glyph has to say, in caption size under the
+title: the text it asked for attention with (purple, up to two lines), its
+progress, that it is disconnected, or the exit status it failed with. A tab
+that is only running, starting or cleanly ended has one line, so a row with
+two is one worth reading.
+
 **Title weight and icon colours** (`SidebarShownPath`, unit-tested). A
 window's *shown path* is its own workspace, the tab group it shows and
 that group's selected tab. Those three rows' titles are semibold in every
@@ -2217,14 +2224,16 @@ WorkspaceWindowController (NSWindowController, one per open workspace;
   when there are no tabs. One capsule **track** 28 pt high, centred in the
   bar with 8 pt at either end, a 0.5 pt border; the **selected tab** is a
   pill 24 pt high (fully rounded, inset 2 pt in the track) with a hairline
-  border and a faint shadow, its title in the primary colour; the other
-  titles are dimmer, and the ⌘N badges and the split/zoom hint are never
+  border and a faint shadow, its title in the primary colour and medium
+  weight; the other titles are dimmer, though stronger than the native
+  bar's (at least 4.5:1 on the track, the badges 3:1, tested), and the ⌘N
+  badges and the split/zoom hint are never
   brighter than an unselected title; plain tabs are separated by 1 × 16 pt
   **dividers**, none next to a pill (`TabBarStyle.showsDivider`, tested);
   the **"+"** is a 28 pt circle (fill and hairline ring) 4 pt to the right
-  of the track, outside it. A hovered tab is a faint pill darker than the
-  track in both appearances (so in dark it stays clearly below the lighter
-  selected pill); a tab needing attention is the pill shape in purple
+  of the track, outside it. A hovered tab is a faint pill, darker than the
+  track in light and a little lighter in dark, clearly below the selected
+  pill in both; a tab needing attention is the pill shape in purple
   (fill and border); both hide the dividers beside them like the selected
   pill. In a window that is not key the selected pill goes flat (lighter
   than the track in light, darker in dark, as native) and every title,
@@ -2520,11 +2529,13 @@ WorkspaceWindowController (NSWindowController, one per open workspace;
   (`PaneCardStyle.contentFrame`) rather than the whole pane, so the header
   (glyph, title, "…") stays clear of it (no dimming; section 4, "Ended").
   *Focus and attention.* Every card has a **0.5 pt hairline border** in the
-  theme's foreground at 12 % (so a light card has an edge on a light
+  theme's foreground at 16 % (so a light card has an edge on a light
   window, and a dark one on a dark window); the **focused card** replaces
-  it with a **1.5 pt accent border at 55 %**, following the rounded edge,
+  it with a **2 pt accent border at 90 %**, following the rounded edge,
   and only while more than one pane is on screen (a lone card keeps the
-  hairline). A pane needing attention shows ◐ in its header and tints the
+  hairline). Its header's title is at full strength, the others' at 70 %;
+  nothing below a header is ever dimmed. Increase Contrast makes the
+  hairline 1 pt at 50 % and the accent border 3 pt at full strength. A pane needing attention shows ◐ in its header and tints the
   header's title with the attention colour (`StatusGlyph.attentionColor`,
   the tab bar's purple), cleared as the tab bar's is when the session is
   looked at.
@@ -3028,7 +3039,8 @@ A new pane never starts a local shell by itself. It asks.
 - **The chooser** (`NewSessionPaneView`, SwiftUI hosted in the pane's
   place, one per empty pane, owned by the content controller rather than
   the `SessionRegistry`, which only knows sessions) shows the heading
-  "New Session", the list of favorites (profile icon and name, host badge
+  "New Session", the list of favorites (profile icon on an accent-tinted
+  tile, name, a return mark on the one Return would start, host badge
   for a remote one, directory in secondary text; a broken favorite is
   dimmed with its reason and does nothing; broken means its host or
   profile was removed, or its host has no usable destination, which

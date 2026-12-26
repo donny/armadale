@@ -398,15 +398,25 @@ private struct TabRow: View {
         let sessions = tab.layout.leaves().compactMap { tab.pane($0)?.sessionID }
         let status = registry.glyphStatus(of: sessions)
         let font = SidebarShownPath.font(isShown: isShown)
-        HStack(spacing: 6) {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
             StatusGlyph(status: sessions.isEmpty ? nil : status)
             Label {
                 if let edit {
                     InlineRenameField(rename: rename, edit: edit, font: font)
                         .id(edit.id)
                 } else {
-                    Text(model.displayTitle(for: tab))
-                        .font(font)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(model.displayTitle(for: tab))
+                            .font(font)
+                        if let note = ActivityList.tabNote(of: sessions, registry: registry) {
+                            Text(note.text)
+                                .font(.caption)
+                                .foregroundStyle(
+                                    note.status == .attention ? StatusGlyph.attentionColor : Color.secondary)
+                                .lineLimit(note.status == .attention ? 2 : 1)
+                                .truncationMode(.tail)
+                        }
+                    }
                 }
             } icon: {
                 Image(systemName: icon)

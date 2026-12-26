@@ -35,12 +35,6 @@ struct NewSessionPaneView: View {
 
     private func card(compact: Bool, tiny: Bool) -> some View {
         VStack(spacing: compact ? 6 : 10) {
-            if !compact {
-                Image(systemName: "plus.rectangle")
-                    .font(.system(size: 34, weight: .regular))
-                    .foregroundStyle(.secondary)
-                    .padding(.bottom, 2)
-            }
             Text("New Session")
                 .font(compact ? .headline : .title2.weight(.semibold))
                 .lineLimit(1)
@@ -156,11 +150,16 @@ private struct FavoriteChoiceRow: View {
             Image(systemName: problem == nil
                 ? ProfileIcon.symbol(model.profile(favorite.request.profileID)?.icon ?? "")
                 : "exclamationmark.triangle")
-                .font(.system(size: compact ? 13 : 15))
-                .foregroundStyle(.secondary)
-                .frame(width: compact ? 16 : 22)
+                .font(.system(size: compact ? 12 : 14, weight: .medium))
+                .foregroundStyle(problem == nil ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
+                .frame(width: compact ? 20 : 28, height: compact ? 20 : 28)
+                .background(
+                    problem == nil ? AnyShapeStyle(Color.accentColor.opacity(0.14)) : AnyShapeStyle(.quaternary),
+                    in: .rect(cornerRadius: compact ? 5 : 7))
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(favorite.name)
+                    .fontWeight(compact ? .regular : .medium)
                     .lineLimit(1)
                     .truncationMode(.tail)
                 if let problem {
@@ -183,8 +182,15 @@ private struct FavoriteChoiceRow: View {
                 }
             }
             Spacer(minLength: 0)
+            if isSelected, problem == nil, chooser.isKeyTarget {
+                // Return starts it.
+                Image(systemName: "return")
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
         }
-        .padding(.horizontal, compact ? 6 : 10)
+        .padding(.horizontal, compact ? 6 : 8)
         .padding(.vertical, compact ? 4 : 6)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(background, in: RoundedRectangle(cornerRadius: 7, style: .continuous))

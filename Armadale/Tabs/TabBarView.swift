@@ -418,18 +418,20 @@ enum TabBarStyle {
     }
 
     static let trackFill = color(light: .black.withAlphaComponent(0.088), dark: .white.withAlphaComponent(0.11))
-    static let pillFill = color(light: .white, dark: .white.withAlphaComponent(0.035))
+    static let pillFill = color(light: .white, dark: .white.withAlphaComponent(0.14))
     static let pillShadow = color(light: .black.withAlphaComponent(0.05), dark: .black.withAlphaComponent(0.45))
     /// The selected pill in a window that is not key: flatter, no shadow.
     static let inactivePillFill = color(light: .white.withAlphaComponent(0.4), dark: .black.withAlphaComponent(0.08))
-    /// A hovered plain tab: a faint darkening of the track in both
-    /// appearances, so in dark it stays clearly below the (lighter) pill.
-    static let hoverFill = color(light: .black.withAlphaComponent(0.05), dark: .black.withAlphaComponent(0.1))
+    /// A hovered plain tab: a faint darkening of the track in light and a
+    /// faint lightening in dark, clearly below the selected pill in both.
+    static let hoverFill = color(light: .black.withAlphaComponent(0.05), dark: .white.withAlphaComponent(0.05))
     /// The strength of an unselected title: black in light, white in dark.
-    static let unselectedTitleAlpha: (light: CGFloat, dark: CGFloat) = (0.5, 0.22)
+    /// Stronger than the native bar's, whose dark titles are under 2:1 on
+    /// the track; these stay above 4.5:1 (tested).
+    static let unselectedTitleAlpha: (light: CGFloat, dark: CGFloat) = (0.62, 0.66)
     /// The ⌘N badge and the split/zoom hint: never brighter than the
     /// dimmest title beside them (the unselected one).
-    static let detailAlpha: (light: CGFloat, dark: CGFloat) = (0.26, 0.18)
+    static let detailAlpha: (light: CGFloat, dark: CGFloat) = (0.48, 0.5)
     static let unselectedTitle = color(
         light: .black.withAlphaComponent(unselectedTitleAlpha.light),
         dark: .white.withAlphaComponent(unselectedTitleAlpha.dark))
@@ -641,6 +643,7 @@ private struct TabItemView: View {
                 Text(title)
                     .lineLimit(1)
                     .truncationMode(.middle)
+                    .fontWeight(isSelected ? .medium : .regular)
                     .foregroundStyle(titleStyle)
             }
             if showsRecordingDot { RecordingDot() }

@@ -53,6 +53,7 @@ final class PaneView: NSView {
         didSet {
             guard focusStyle != oldValue else { return }
             updateFocusOverlay()
+            updateHeader()
             // Return presses the placeholder's button only in the focused pane.
             if placeholder != nil, let lastPlaceholderState { update(lastPlaceholderState) }
         }
@@ -315,6 +316,7 @@ final class PaneView: NSView {
     private func updateHeader(foreground: TerminalColor? = nil) {
         var model = headerContent
         model.foreground = foreground ?? header.model.foreground
+        model.isFocused = focusStyle != .unfocused
         header.model = model
     }
 
