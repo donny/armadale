@@ -291,7 +291,7 @@ final class WorkspaceActions {
         return session
     }
 
-    /// The command palette's Start a Favorite: in the focused pane if it is
+    /// A favorite chosen in the command palette: in the focused pane if it is
     /// empty, else in a new tab. Nothing is made for a favorite that cannot
     /// start.
     @discardableResult

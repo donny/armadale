@@ -881,9 +881,10 @@ backend builds the two operations itself:
   `main.zig`/`loop.zig`); a client dropped earlier would leave the next one
   without a replay. A program that exits before the second attach surfaces
   as `runtimeFailure("The session ended as soon as it started.")` with
-  whatever it printed. When that is a shell's "command not found", the
-  *Session Ended* card names the command instead and says to install it
-  (`SessionPlaceholderView.missingProgram`).
+  whatever it printed. When that is a shell's "command not found" for the
+  session's own program, the *Session Ended* card names the program and
+  says to install it, above what was printed
+  (`SessionPlaceholderView.isMissing`).
 
 ### Client stream filtering
 
@@ -3082,8 +3083,8 @@ A new pane never starts a local shell by itself. It asks.
   rows are **starters** (`NewSessionChooser.starters`), one for each
   profile, on this Mac and in the directory the dialog would propose:
   started like a favorite, but not saved, so without the drag and the
-  context menu. A line below them says what the dialog adds: a folder, a
-  host, a favorite. The first favorite takes their place. Cancel closes the pane through the
+  context menu. A line below them (not in a compact card) says what the
+  dialog adds: a folder, a host, a favorite. The first favorite takes their place. Cancel closes the pane through the
   normal close path with no confirmation (nothing is running), so when it
   was the tab's only pane the tab, group and workspace cascade as a clean
   exit does (section 4): New Workspace then Cancel closes the new window

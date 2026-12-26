@@ -4,9 +4,9 @@ import Observation
 
 /// The decisions of the New Session chooser an empty pane shows (DESIGN §8,
 /// "New sessions"), without any view: the favorites it lists (or, with none,
-/// a starter for each profile), which one is selected, and what a click, a key or a button does. ``NewSessionPaneView``
-/// shows it and ``EmptyPaneView`` feeds it keys; the tests drive it
-/// directly.
+/// a starter for each profile), which one is selected, and what a click, a
+/// key or a button does. ``NewSessionPaneView`` shows it and
+/// ``EmptyPaneView`` feeds it keys; the tests drive it directly.
 ///
 /// Keys: ↓ and ↑ move the selection through the favorites that can start
 /// (broken ones are skipped) and clamp at the ends; above the first

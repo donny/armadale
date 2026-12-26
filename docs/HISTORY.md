@@ -3692,7 +3692,7 @@ the palette has New … Session for every profile.
 
 Choosing Codex on a Mac without it gave "no longer running" over the
 shell's own error. The card now says that the command was not found and
-what to do (`SessionPlaceholderView.missingProgram`). Only a program that
+what to do (`SessionPlaceholderView.isMissing`). Only a program that
 ends at once is recognized; one that exits with status 127 later has its
 output on screen. Seen live with zsh; bash, sh and fish by their wording in
 tests.
@@ -3725,6 +3725,17 @@ texts changed ("40%", and what the chooser says of the dialog). Rex's
 pictures were looked at for comparison; tecolot.com shows none of its app.
 Taken from neither: Rex dims unfocused panes, which the owner decided
 against here; its list by status is Activity.
+
+## December 26, 2026: the review of the second round
+
+A third separate reviewer read the three changes above. Fixed: the page's
+item for them sat in the comment that explains the page; the "not found"
+card took any program's complaint in those words for the shell's (it now
+needs the session's own program's name, and keeps showing what was
+printed); the palette named the wrong directory for a new session with no
+workspace window in front; "Disconnected: Finished". These last fixes were
+made by the session that built the rest, and no separate reviewer read
+them.
 
 ---
 

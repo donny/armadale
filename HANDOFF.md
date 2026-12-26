@@ -98,7 +98,8 @@ under it, their commits:
   native bar the owner had matched: to be judged on screen); two favorites
   fixes; Settings with a sidebar, a search and a theme browser. On
   December 26: something to start on the first screen, and a missing
-  program named. Separate reviewers read all of it. **Not checked live:**
+  program named. Separate reviewers read all of it but the
+  fixes to the last review. **Not checked live:**
   progress from a real Claude Code or Codex, VoiceOver, and the colours of
   the real sidebar and glass (pictures were drawings of the app's own
   views).

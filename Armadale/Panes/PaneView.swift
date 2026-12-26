@@ -414,6 +414,7 @@ final class PaneView: NSView {
             failure: failure,
             exitStatus: exitStatus,
             isDefaultActionEnabled: focusStyle != .unfocused,
+            program: controller.session.launch.program,
             primary: primary,
             closePane: { [weak self] in self?.onClosePane?() },
             focusPane: { [weak self] in self?.focusTerminal() })
