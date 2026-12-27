@@ -1,0 +1,585 @@
+{
+  "favorites" : [
+    {
+      "id" : "aeo2vrdrnsxumv3v",
+      "name" : "Claude here",
+      "request" : {
+        "location" : {
+          "local" : {
+
+          }
+        },
+        "options" : {
+          "additionalArguments" : [
+
+          ],
+          "continueConversation" : true,
+          "model" : "sonnet",
+          "skipPermissions" : false
+        },
+        "profileID" : "builtin.claude-code",
+        "workingDirectory" : "~/src/armadale"
+      }
+    },
+    {
+      "id" : "dgh3xevcaedgdypi",
+      "name" : "Codex on build",
+      "request" : {
+        "location" : {
+          "remote" : {
+            "host" : "k2jebzfsyusigbwc"
+          }
+        },
+        "options" : {
+          "additionalArguments" : [
+            "-c",
+            "x=1"
+          ],
+          "continueConversation" : false,
+          "sandbox" : "read-only",
+          "skipPermissions" : true
+        },
+        "profileID" : "builtin.codex",
+        "workingDirectory" : "~/work"
+      }
+    },
+    {
+      "id" : "mmpodpzgxke35rlo",
+      "name" : "Old shell",
+      "request" : {
+        "location" : {
+          "remote" : {
+            "host" : "iorp2oydvdtyxx3i"
+          }
+        },
+        "options" : {
+          "additionalArguments" : [
+
+          ],
+          "continueConversation" : false,
+          "skipPermissions" : false
+        },
+        "profileID" : "builtin.shell",
+        "workingDirectory" : "/srv"
+      }
+    },
+    {
+      "id" : "cdygrfndzl47254b",
+      "name" : "Build Watcher in ~",
+      "request" : {
+        "location" : {
+          "local" : {
+
+          }
+        },
+        "options" : {
+          "additionalArguments" : [
+
+          ],
+          "continueConversation" : false,
+          "skipPermissions" : false
+        },
+        "profileID" : "7cujry4z3q5ntz7h",
+        "workingDirectory" : "~"
+      }
+    }
+  ],
+  "hosts" : [
+    {
+      "id" : "k2jebzfsyusigbwc",
+      "identityFile" : "~/.ssh/id_build",
+      "name" : "Build Box",
+      "port" : 2222,
+      "remoteDirectory" : "~/.armadale-build",
+      "sshConfigFile" : "~/.ssh/config.build",
+      "sshDestination" : "dev@build.example.com"
+    },
+    {
+      "id" : "tzyhneye73vb756r",
+      "name" : "Bare",
+      "remoteDirectory" : "~/.armadale",
+      "sshDestination" : "bare.example.com"
+    }
+  ],
+  "profiles" : [
+    {
+      "arguments" : [
+
+      ],
+      "attentionIntegration" : true,
+      "environment" : {
+
+      },
+      "icon" : "terminal",
+      "id" : "builtin.shell",
+      "kind" : {
+        "type" : "shell"
+      },
+      "name" : "Shell"
+    },
+    {
+      "arguments" : [
+
+      ],
+      "attentionIntegration" : false,
+      "environment" : {
+
+      },
+      "icon" : "star",
+      "id" : "builtin.claude-code",
+      "kind" : {
+        "flavor" : "claude-code",
+        "type" : "agent"
+      },
+      "name" : "Claude (renamed)",
+      "program" : "claude"
+    },
+    {
+      "arguments" : [
+
+      ],
+      "attentionIntegration" : true,
+      "environment" : {
+
+      },
+      "icon" : "chevron.left.forwardslash.chevron.right",
+      "id" : "builtin.codex",
+      "kind" : {
+        "flavor" : "codex",
+        "type" : "agent"
+      },
+      "name" : "Codex",
+      "program" : "codex"
+    },
+    {
+      "arguments" : [
+        "-C",
+        "src",
+        "watch"
+      ],
+      "attentionIntegration" : true,
+      "environment" : {
+        "MAKEFLAGS" : "-j8"
+      },
+      "icon" : "hammer",
+      "id" : "7cujry4z3q5ntz7h",
+      "kind" : {
+        "type" : "command"
+      },
+      "name" : "Build Watcher",
+      "program" : "/usr/bin/make"
+    },
+    {
+      "arguments" : [
+
+      ],
+      "attentionIntegration" : true,
+      "environment" : {
+
+      },
+      "icon" : "bubble.left",
+      "id" : "crpkwpomvzh33b53",
+      "kind" : {
+        "flavor" : "aider",
+        "type" : "agent"
+      },
+      "name" : "Aider",
+      "program" : "aider"
+    }
+  ],
+  "schemaVersion" : 2,
+  "sessionListIncomplete" : true,
+  "sessions" : [
+    {
+      "createdAt" : "2026-12-27T16:46:31Z",
+      "gridSize" : {
+        "columns" : 132,
+        "rows" : 43
+      },
+      "id" : "jzymp4fvhfqivq66",
+      "launch" : {
+        "arguments" : [
+
+        ],
+        "environment" : {
+
+        }
+      },
+      "location" : {
+        "local" : {
+
+        }
+      },
+      "options" : {
+        "additionalArguments" : [
+
+        ],
+        "continueConversation" : false,
+        "skipPermissions" : false
+      },
+      "profileID" : "builtin.shell",
+      "runtimeVersion" : "0.8.1",
+      "title" : "vim Package.swift",
+      "workingDirectory" : "/Users/fixture/src/armadale"
+    },
+    {
+      "createdAt" : "2026-12-27T16:46:31Z",
+      "id" : "oh4ocnhab2sx6c6s",
+      "launch" : {
+        "arguments" : [
+          "--dangerously-skip-permissions",
+          "--continue",
+          "--model",
+          "opus",
+          "--verbose"
+        ],
+        "environment" : {
+
+        },
+        "program" : "claude"
+      },
+      "location" : {
+        "local" : {
+
+        }
+      },
+      "options" : {
+        "additionalArguments" : [
+          "--verbose"
+        ],
+        "continueConversation" : true,
+        "model" : "opus",
+        "skipPermissions" : true
+      },
+      "profileID" : "builtin.claude-code",
+      "title" : "Claude Code",
+      "workingDirectory" : "/Users/fixture/src/armadale"
+    },
+    {
+      "createdAt" : "2026-12-27T16:46:31Z",
+      "id" : "cxd7papriftoygvv",
+      "launch" : {
+        "arguments" : [
+          "--sandbox",
+          "workspace-write",
+          "--model",
+          "gpt-5"
+        ],
+        "environment" : {
+
+        },
+        "program" : "codex"
+      },
+      "location" : {
+        "remote" : {
+          "host" : "k2jebzfsyusigbwc"
+        }
+      },
+      "options" : {
+        "additionalArguments" : [
+
+        ],
+        "continueConversation" : false,
+        "model" : "gpt-5",
+        "sandbox" : "workspace-write",
+        "skipPermissions" : false
+      },
+      "profileID" : "builtin.codex",
+      "title" : "",
+      "workingDirectory" : "~/work"
+    },
+    {
+      "createdAt" : "2026-12-27T16:46:31Z",
+      "id" : "gkesxcxpq4q35wup",
+      "launch" : {
+        "arguments" : [
+          "-C",
+          "src",
+          "watch"
+        ],
+        "environment" : {
+          "MAKEFLAGS" : "-j8"
+        },
+        "program" : "/usr/bin/make"
+      },
+      "location" : {
+        "local" : {
+
+        }
+      },
+      "options" : {
+        "additionalArguments" : [
+
+        ],
+        "continueConversation" : false,
+        "skipPermissions" : false
+      },
+      "profileID" : "7cujry4z3q5ntz7h",
+      "title" : "",
+      "workingDirectory" : "/opt/build"
+    },
+    {
+      "createdAt" : "2026-12-27T16:46:31Z",
+      "id" : "5wbjsuwnrzzmebew",
+      "launch" : {
+        "arguments" : [
+
+        ],
+        "environment" : {
+
+        }
+      },
+      "location" : {
+        "remote" : {
+          "host" : "iorp2oydvdtyxx3i"
+        }
+      },
+      "options" : {
+        "additionalArguments" : [
+
+        ],
+        "continueConversation" : false,
+        "skipPermissions" : false
+      },
+      "profileID" : "builtin.shell",
+      "title" : "",
+      "workingDirectory" : "~"
+    },
+    {
+      "createdAt" : "2026-12-27T16:46:31Z",
+      "id" : "dkt2zo7yna5wcort",
+      "launch" : {
+        "arguments" : [
+
+        ],
+        "environment" : {
+
+        }
+      },
+      "location" : {
+        "local" : {
+
+        }
+      },
+      "profileID" : "builtin.shell",
+      "title" : "from 0.1.0",
+      "workingDirectory" : "/tmp"
+    }
+  ],
+  "sparedSessionIDs" : [
+    "2mizml4gtlwmxa6x",
+    "ry535wqna2cksgjq"
+  ],
+  "workspaces" : [
+    {
+      "id" : "a6xlh6gjc53luond",
+      "name" : "Project",
+      "selectedTabGroupID" : "iluttgbcysxu6bbm",
+      "tabGroups" : [
+        {
+          "id" : "iluttgbcysxu6bbm",
+          "name" : "Main",
+          "selectedTabID" : "m5eednzom5ylyzrn",
+          "tabs" : [
+            {
+              "customTitle" : "Editor",
+              "focusedPaneID" : "sv4zh2g3qka3gjsn",
+              "id" : "m5eednzom5ylyzrn",
+              "layout" : {
+                "split" : {
+                  "axis" : "horizontal",
+                  "first" : {
+                    "pane" : "7khscfyjwnmw6zaz"
+                  },
+                  "ratio" : 0.4,
+                  "second" : {
+                    "split" : {
+                      "axis" : "vertical",
+                      "first" : {
+                        "pane" : "sv4zh2g3qka3gjsn"
+                      },
+                      "ratio" : 0.5,
+                      "second" : {
+                        "pane" : "cqftuopsx56gdwlk"
+                      }
+                    }
+                  }
+                }
+              },
+              "panes" : [
+                {
+                  "id" : "7khscfyjwnmw6zaz",
+                  "sessionID" : "jzymp4fvhfqivq66"
+                },
+                {
+                  "id" : "sv4zh2g3qka3gjsn",
+                  "sessionID" : "oh4ocnhab2sx6c6s",
+                  "themeID" : "builtin.dracula"
+                },
+                {
+                  "id" : "cqftuopsx56gdwlk"
+                }
+              ],
+              "zoomedPaneID" : "sv4zh2g3qka3gjsn"
+            },
+            {
+              "focusedPaneID" : "mkahptqgpep6sik6",
+              "id" : "x3g4rwy33ff5jwcb",
+              "layout" : {
+                "pane" : "mkahptqgpep6sik6"
+              },
+              "panes" : [
+                {
+                  "id" : "mkahptqgpep6sik6",
+                  "sessionID" : "cxd7papriftoygvv"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id" : "cemjzbrcex56twho",
+          "name" : "Ops",
+          "selectedTabID" : "u4skch4h6tlsa25w",
+          "tabs" : [
+            {
+              "focusedPaneID" : "xpnox3ezunf4e5zh",
+              "id" : "nl5cozyggpp5vgnd",
+              "layout" : {
+                "pane" : "xpnox3ezunf4e5zh"
+              },
+              "panes" : [
+                {
+                  "id" : "xpnox3ezunf4e5zh",
+                  "sessionID" : "gkesxcxpq4q35wup"
+                }
+              ]
+            },
+            {
+              "focusedPaneID" : "u52i4cqb53wlt5mh",
+              "id" : "u4skch4h6tlsa25w",
+              "layout" : {
+                "pane" : "u52i4cqb53wlt5mh"
+              },
+              "panes" : [
+                {
+                  "id" : "u52i4cqb53wlt5mh",
+                  "sessionID" : "5wbjsuwnrzzmebew"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "window" : {
+        "frame" : {
+          "height" : 982,
+          "width" : 1512,
+          "x" : 0,
+          "y" : 0
+        },
+        "isFullScreen" : true,
+        "isOpen" : true,
+        "sidebarCollapsed" : false,
+        "sidebarWidth" : 260
+      }
+    },
+    {
+      "id" : "o3w44sxgomhhv6t6",
+      "name" : "Notes",
+      "selectedTabGroupID" : "zl7qh7lumdezihsh",
+      "tabGroups" : [
+        {
+          "id" : "zl7qh7lumdezihsh",
+          "name" : "Main",
+          "selectedTabID" : "6iqs6joaxclisdta",
+          "tabs" : [
+            {
+              "focusedPaneID" : "wzwapzygmbpsrvui",
+              "id" : "6iqs6joaxclisdta",
+              "layout" : {
+                "pane" : "wzwapzygmbpsrvui"
+              },
+              "panes" : [
+                {
+                  "id" : "wzwapzygmbpsrvui",
+                  "themeID" : "builtin.solarized-light"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "window" : {
+        "frame" : {
+          "height" : 600,
+          "width" : 900,
+          "x" : 120.5,
+          "y" : 80
+        },
+        "isFullScreen" : false,
+        "isOpen" : false,
+        "sidebarCollapsed" : true
+      }
+    },
+    {
+      "id" : "x2m2wxfabc6crv7v",
+      "name" : "Inbox",
+      "selectedTabGroupID" : "jbvmc53lua4eoooi",
+      "tabGroups" : [
+        {
+          "id" : "jbvmc53lua4eoooi",
+          "name" : "Main",
+          "selectedTabID" : "osnf7eqsqgzaxpso",
+          "tabs" : [
+            {
+              "focusedPaneID" : "fciyylnqpgdsudea",
+              "id" : "osnf7eqsqgzaxpso",
+              "layout" : {
+                "pane" : "fciyylnqpgdsudea"
+              },
+              "panes" : [
+                {
+                  "id" : "fciyylnqpgdsudea"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "window" : {
+        "isFullScreen" : false,
+        "isOpen" : true,
+        "sidebarCollapsed" : false,
+        "sidebarWidth" : 180
+      }
+    },
+    {
+      "id" : "42y2bkrzggx2estt",
+      "name" : "Scratch",
+      "selectedTabGroupID" : "t4lzfwtd6dhre2na",
+      "tabGroups" : [
+        {
+          "id" : "t4lzfwtd6dhre2na",
+          "name" : "Main",
+          "selectedTabID" : "e34qpuuzc4ecvdrm",
+          "tabs" : [
+            {
+              "focusedPaneID" : "jragjzj36twgt3yd",
+              "id" : "e34qpuuzc4ecvdrm",
+              "layout" : {
+                "pane" : "jragjzj36twgt3yd"
+              },
+              "panes" : [
+                {
+                  "id" : "jragjzj36twgt3yd",
+                  "sessionID" : "dkt2zo7yna5wcort"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

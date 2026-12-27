@@ -74,5 +74,12 @@ scripts/state-fixtures/run.sh v0.1.3 scripts/state-fixtures/v0.1.3.swift \
     Packages/ArmadaleCore/Tests/ArmadaleCoreTests/Fixtures/state-0.1.3.json
 ```
 
+and 0.1.4's on December 27, 2026, the day of its release, with:
+
+```sh
+scripts/state-fixtures/run.sh v0.1.4 scripts/state-fixtures/v0.1.4.swift \
+    Packages/ArmadaleCore/Tests/ArmadaleCoreTests/Fixtures/state-0.1.4.json
+```
+
 IDs and creation times are random, so running a generator again gives a
 different file with the same content; the tests look things up by name.

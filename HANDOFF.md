@@ -8,7 +8,7 @@ is `docs/DESIGN.md`; why and when (the change log, and the history of
 each design section) is `docs/HISTORY.md`; build and run instructions
 are in `README.md`.
 
-## Status (December 3, 2026)
+## Status (December 27, 2026)
 
 Steps 1–10 of the build order (`docs/DESIGN.md` §12) are implemented,
 reviewed and committed on `main`. Armadale 0.1.0 (tag `v0.1.0`, October
@@ -61,7 +61,10 @@ status list below); it is not tagged or published either.
 in it: build 33 from 18421ee, tagged `v0.1.3`, on GitHub with the
 notarized DMG, on the changelog page as the latest release and in the
 update feed.** It is the first update the feed offers to 0.1.2.
-The last gate run: 1023 tests, no warning from Armadale's code.
+**On December 27, 2026 Armadale 0.1.4 was released: build 37 from
+0a08574, tagged `v0.1.4`, in the same places**, with the command palette,
+Activity, the Pane Overview, theme previews and the new Settings in it.
+The last gate run: 1100 tests, no warning from Armadale's code.
 What each change was, how it was checked and what was found on the way
 is in `docs/HISTORY.md`.
 
@@ -78,51 +81,19 @@ is in `docs/HISTORY.md`.
 | 9 Ship | cb63ef7 | Developer ID signing, `scripts/release.sh`, notarized stapled DMG |
 | 10 New Session | 507a52a, 9168f0b, 18faf87 | empty panes, the New Session dialog, favorites, the chooser in every new pane (October 24, 2026) |
 
-Since the last release (0.1.3, December 3, 2026). The earlier
+Since the last release (0.1.4, December 27, 2026). The earlier
 changes, back to the build order, are the headings of Part 1 of
 `docs/HISTORY.md`, with their dates and, in the heading or the text
 under it, their commits:
-- December 3, 2026: 0.1.3 build 33 (18421ee), tagged `v0.1.3` and
+- December 27, 2026: 0.1.4 build 37 (0a08574), tagged `v0.1.4` and
   released on GitHub, on the changelog page and in the update feed
-  (a4abd98); its state fixture (`docs/HISTORY.md`, "Armadale 0.1.3,
+  (2896c17); its state fixture (`docs/HISTORY.md`, "Armadale 0.1.4,
   released"). No app code changed since the build.
-- December 3, 2026: the update from 0.1.2 to 0.1.3 checked live on a
-  pristine copy of the released 0.1.2, through the real feed, installed
-  at a quit; the result was the released build, byte for byte
-  (`docs/HISTORY.md`, "the update from 0.1.2 to 0.1.3, checked live").
-- December 25, 2026: a round on ease of use and looks, developed on a
-  branch and now on `main` (`docs/HISTORY.md`, from
-  "a command palette" on). The command palette, ⇧⌘P;
-  the Activity list, ⌥⌘A, with working as a status; a visual pass over
-  tabs, panes, sidebar and chooser (its tab text strengths depart from the
-  native bar the owner had matched: to be judged on screen); two favorites
-  fixes; Settings with a sidebar, a search and a theme browser. On
-  December 26: something to start on the first screen, and a missing
-  program named. Separate reviewers read all of it but the
-  fixes to the last review. **Not checked live:**
-  progress from a real Claude Code or Codex, VoiceOver, and the light look of
-  the palette's and Activity's glass (with light forced on a dark Mac both
-  come out a flat grey; `docs/HISTORY.md`, "the real windows, looked at").
-- December 26, 2026: pictures of panes, and on them theme previews (the
-  pane menu's Theme submenu, the sample in Settings) and the Pane
-  Overview, ⇧⌘\ (`docs/HISTORY.md`, "pictures of panes, theme previews
-  and the Pane Overview"), checked live. **Not checked live:** VoiceOver,
-  the overview in dark and in full screen, and a real Claude Code or Codex
-  in a picture.
-- December 26, 2026: all of the above built as 0.1.4 (34) (a71f68a),
-  notarized and installed on the owner's word; not tagged or published.
-- December 26, 2026: the Pane Overview's animation (`docs/HISTORY.md`,
-  "the Pane Overview's animation"), built as 0.1.4 (35)
-  (77db5a7), then with going to another tab's pane animated too as
-  0.1.4 (36) (935aec2), installed; not tagged or published. The owner has
-  used it and found it good. **Not checked live:** toggling just as a
-  recording starts.
 
 ## Next
 
-0.1.3 is released with everything on `main` up to December 3, 2026,
-recording a pane and the tab bar's accessibility press among it
-(`docs/HISTORY.md`, "Armadale 0.1.3, released"); "From finished
+0.1.4 is released with everything on `main` up to December 27, 2026
+(`docs/HISTORY.md`, "Armadale 0.1.4, released"); "From finished
 changes" below has what was not checked live. A release is built on a
 Mac that holds the update key: a build made with
 `--skip-update-signature` is no update. A change a user would notice
@@ -459,6 +430,16 @@ Shipping (step 9)
   0.1.2 and later have both.
 
 From finished changes: not checked live, and found and not fixed
+- The Pane Overview, its animation and theme previews (December 26,
+  2026). The owner has used them and found them good. Not checked live:
+  VoiceOver, the overview in dark and in full screen, a real Claude Code
+  or Codex in a picture, and toggling just as a recording starts.
+- The command palette, Activity and the new looks (December 25, 2026).
+  Not checked live: progress from a real Claude Code or Codex, VoiceOver,
+  and the light look of the palette's and Activity's glass (with light
+  forced on a dark Mac both come out a flat grey; `docs/HISTORY.md`, "the
+  real windows, looked at"). The tab text strengths depart from the native
+  bar the owner had matched: to be judged on screen.
 - Recording a pane (November 24, 2026; `docs/DESIGN.md` sections 5, 7
   and 8, "Recording a pane"). Checked live the same evening on a test
   build with a bundle identifier of its own, by accessibility presses

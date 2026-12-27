@@ -3897,6 +3897,31 @@ it (1100 tests; the SSH integration tests did not run), and
 `spctl` and `stapler validate` accept the installed copy. No agent
 launched it.
 
+## December 27, 2026: Armadale 0.1.4, released
+
+On the owner's word ("Please cut a new release version: 0.1.4."), by the
+coordinating session: **Armadale 0.1.4 is released: build 37 from 0a08574,
+tagged `v0.1.4`, on GitHub with the notarized DMG, on the changelog page
+as the latest release and in the update feed.**
+
+- **The build.** 0.1.4 (36) to (37): 34 to 36 were local builds of
+  December 26, and with a higher number the feed offers the release to
+  them too. No app code changed since 36. `scripts/check-state-compat.sh`:
+  schema 2; 0.1.0 and 0.1.1 answer `newerVersion`, 0.1.2 and 0.1.3 load
+  it. The gate: 1100 tests; the SSH integration tests did not run.
+  `scripts/release.sh` from the clean tree: every check passed, no issues
+  in either notary log, and the EdDSA signature of the DMG (17,525,378
+  bytes) verifies against the app's key.
+- **The GitHub Release** "Armadale 0.1.4" has `Armadale-0.1.4.dmg` and
+  `Armadale.dmg`, both the DMG that was built, by their SHA-256.
+- **The changelog page and the feed** (2896c17): "Next release" became the
+  0.1.4 section; `scripts/appcast.sh` downloaded the asset, checked its
+  length and signature and added the item, with notes of 7 items. The gate
+  passed with both.
+- **The state fixture**: `state-0.1.4.json`, written with the tag's code by
+  0.1.3's generator, as nothing new is saved.
+- **Not checked**: an update itself, from an installed copy to 0.1.4.
+
 ---
 
 # Part 2: the history of each design section
