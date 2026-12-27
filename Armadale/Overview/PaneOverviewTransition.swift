@@ -55,12 +55,16 @@ final class PaneOverviewTransition: NSView {
     }
 
     private var layers: [SessionID: (card: CALayer, content: CALayer)] = [:]
+    /// Where every flyer started.
+    private(set) var origins: [SessionID: PaneFlight] = [:]
 
     /// Where every flyer is at this moment.
     var flights: [SessionID: PaneFlight] {
-        layers.mapValues { card, content in
-            let (card, content) = (card.presentation() ?? card, content.presentation() ?? content)
-            return PaneFlight(card: card.frame, content: content.frame, cornerRadius: card.cornerRadius)
+        layers.reduce(into: origins) { flights, layer in
+            // Not drawn yet: it is where it starts, though its layers have
+            // the values of the end.
+            guard let card = layer.value.card.presentation(), let content = layer.value.content.presentation() else { return }
+            flights[layer.key] = PaneFlight(card: card.frame, content: content.frame, cornerRadius: card.cornerRadius)
         }
     }
 
@@ -112,6 +116,7 @@ final class PaneOverviewTransition: NSView {
             Self.animate(card, "cornerRadius", from: flyer.from.cornerRadius, to: flyer.to.cornerRadius)
             layer?.addSublayer(card)
             layers[flyer.session] = (card, content)
+            origins[flyer.session] = flyer.from
         }
     }
 

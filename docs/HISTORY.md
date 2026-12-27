@@ -3869,6 +3869,24 @@ gate passed on it (1100 tests; the SSH integration tests did not run), and
 `spctl` and `stapler validate` accept the installed copy. It was not
 launched: Armadale was not running and had no sessions.
 
+## December 26, 2026: going to another tab's pane from the overview is animated
+
+The owner, using 0.1.4 (35): going from the Pane Overview to a pane of
+the same tab was animated, to one of another tab was not.
+
+- **Cause.** Showing the other tab closed the overview, which started the
+  flight, and in the same turn `redirect()`, made for a click in the
+  sidebar, started it again "from where it is". Nothing of the first
+  flight had been drawn, so its layers answered with their final values:
+  the second one went from the pane's place to the pane's place.
+- **Fixed** by the coordinating session: only a tab that changes after the
+  overview has begun to leave redirects, and a flight not drawn yet is
+  where it starts. No separate reviewer read it.
+- **Checked.** The test for this path looked only at which pane flies. It
+  now also asks that it starts at its card, and fails on the code before.
+  Gate: 1100 tests; the SSH integration tests did not run. Not checked
+  live by an agent.
+
 ---
 
 # Part 2: the history of each design section

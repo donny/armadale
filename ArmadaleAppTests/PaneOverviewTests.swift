@@ -176,6 +176,13 @@ struct PaneOverviewTests {
         content.view.subviews.compactMap { $0 as? PaneOverviewTransition }.first
     }
 
+    /// `session`'s picture started at its card, not where it ends.
+    private func expectItGrows(_ session: SessionID, in content: ContentViewController) throws {
+        let start = try #require(flying(in: content)?.origins[session]).card
+        let pane = try #require(content.focusedPaneView).bounds
+        #expect(start.width < pane.width - 20 && start.height < pane.height - 20, "\(start) \(pane)")
+    }
+
     private func wait(_ done: () -> Bool) async throws {
         for _ in 0..<120 where !done() { try await Task.sleep(for: .milliseconds(25)) }
         #expect(done())
@@ -263,6 +270,7 @@ struct PaneOverviewTests {
         overview.perform(.choose)
         #expect(flying(in: content)?.flights.keys.map { $0 } == [target], "not the tab that was left")
         #expect(content.focusedPaneView?.controller.session.id == target)
+        try expectItGrows(target, in: content)
         try await wait { flying(in: content) == nil }
         #expect(content.focusedPaneView?.alphaValue == 1)
     }
@@ -292,6 +300,7 @@ struct PaneOverviewTests {
         f.model.selectAdjacentTab(offset: 1, in: f.workspace)
         content.leaveOverview()
         try await wait { flying(in: content)?.flights.keys.map { $0 } == [target] }
+        try expectItGrows(target, in: content)
         #expect(start.alphaValue == 1)
         try await wait { flying(in: content) == nil }
         #expect(overview.superview == nil && content.focusedPaneView?.alphaValue == 1)

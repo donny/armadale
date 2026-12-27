@@ -513,8 +513,10 @@ final class ContentViewController: NSViewController {
         // Lay out first so new sessions start at their pane's real size.
         view.layoutSubtreeIfNeeded()
         // Only now, so that the overview gives way to the panes it leads to.
-        if leavesOverview { closeOverview() }
-        if previous?.tabID != display.tabID || previous?.layout != display.layout || previous?.sessions != display.sessions {
+        if leavesOverview, overview != nil {
+            closeOverview()
+        } else if previous?.tabID != display.tabID || previous?.layout != display.layout
+            || previous?.sessions != display.sessions {
             redirect()
         }
         for paneID in display.layout.leaves() {
