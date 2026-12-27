@@ -3887,6 +3887,16 @@ the same tab was animated, to one of another tab was not.
   Gate: 1100 tests; the SSH integration tests did not run. Not checked
   live by an agent.
 
+## December 26, 2026: Armadale 0.1.4 (36), built and notarized, not published (935aec2)
+
+**0.1.4 (36), with the fix above, is notarized, stapled and installed on
+the Mac at hand in place of 0.1.4 (35), after the owner had quit it. It is
+not tagged, not on GitHub and not in the update feed.** The gate passed on
+it (1100 tests; the SSH integration tests did not run), and
+`scripts/check-state-compat.sh` answered as for build 34. `codesign`,
+`spctl` and `stapler validate` accept the installed copy. No agent
+launched it.
+
 ---
 
 # Part 2: the history of each design section
