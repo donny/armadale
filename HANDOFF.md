@@ -113,11 +113,10 @@ under it, their commits:
   notarized and installed on the owner's word; not tagged or published.
 - December 26, 2026: the Pane Overview's animation (`docs/HISTORY.md`,
   "the Pane Overview's animation"), built as 0.1.4 (35)
-  (77db5a7), notarized and installed; not tagged or published. Since then: going to
-  another tab's pane is animated too, installed as 0.1.4 (36) (935aec2).
-  **Not checked
-  live:** the motion itself seen on screen, with several panes and a
-  recording among them.
+  (77db5a7), then with going to another tab's pane animated too as
+  0.1.4 (36) (935aec2), installed; not tagged or published. The owner has
+  used it and found it good. **Not checked live:** toggling just as a
+  recording starts.
 
 ## Next
 
